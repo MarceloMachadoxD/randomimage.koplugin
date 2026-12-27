@@ -1,0 +1,454 @@
+-- Copyright (C) 2026 Marcelo Machado
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Menus for RandomImage: the Wallpaper item and the Tools menu entry.
+--
+-- Credit: adding a radio item to the Sleep screen > Wallpaper menu by wrapping
+-- dofile once while screensaver_menu.lua loads is a technique used by
+-- WeatherLockscreen by Andreas Losel (AGPL-3.0,
+-- https://github.com/loeffner/WeatherLockscreen). Only the idea is reused. This
+-- code is written independently.
+--
+-- Shell module. Every KOReader dependency is injected through `deps`, so the
+-- menu tables can be built and exercised on a PC with mocks. main.lua passes
+-- the real objects; the default `ui` helpers load KOReader widgets lazily.
+--
+-- deps = {
+--   settings   ri_settings instance (required)
+--   core       ri_core module (required, uses validateInterval)
+--   scheduler  object with refresh() and cancel() (required)
+--   store      screensaver settings store (G_reader_settings): readSetting,
+--              saveSetting, optional flush (required)
+--   translate  function(key) -> text (defaults to identity)
+--   change_image function() -> "ok" | "nofolder" | "noimages"
+--              Applies a new random image now. Must never suspend the device.
+--   ui         optional overrides for the dialogs:
+--                info(text)
+--                chooseFolder(start_path, on_pick)
+--                inputText(title, default, on_ok)
+--                inputNumber(title, value, min, max, on_ok)
+--   log        function(msg) (defaults to no-op)
+-- }
+
+local Menu = {}
+Menu.__index = Menu
+
+Menu.WALLPAPER_TYPE = "randomimage"
+Menu.TYPE_KEY = "screensaver_type"
+
+-- Presets in hours. 12 h and 24 h are the battery-friendly recommendations.
+Menu.PRESETS = {
+    { hours = 1 },
+    { hours = 3 },
+    { hours = 6 },
+    { hours = 12, recommended = true },
+    { hours = 24, recommended = true },
+}
+
+-- Default dialog helpers (KOReader widgets, loaded on first use)
+
+local function defaultUi()
+    local ui = {}
+
+    function ui.info(text)
+        local UIManager = require("ui/uimanager")
+        local InfoMessage = require("ui/widget/infomessage")
+        UIManager:show(InfoMessage:new{ text = text })
+    end
+
+    function ui.chooseFolder(start_path, on_pick)
+        local UIManager = require("ui/uimanager")
+        local PathChooser = require("ui/widget/pathchooser")
+        UIManager:show(PathChooser:new{
+            select_directory = true,
+            select_file = false,
+            show_files = false,
+            path = start_path,
+            onConfirm = on_pick,
+        })
+    end
+
+    function ui.inputText(title, default, on_ok)
+        local UIManager = require("ui/uimanager")
+        local InputDialog = require("ui/widget/inputdialog")
+        local dialog
+        dialog = InputDialog:new{
+            title = title,
+            input = default and tostring(default) or "",
+            input_type = "number",
+            buttons = {{
+                {
+                    text = require("gettext")("Cancel"),
+                    id = "close",
+                    callback = function() UIManager:close(dialog) end,
+                },
+                {
+                    text = require("gettext")("OK"),
+                    is_enter_default = true,
+                    callback = function()
+                        local text = dialog:getInputText()
+                        UIManager:close(dialog)
+                        on_ok(text)
+                    end,
+                },
+            }},
+        }
+        UIManager:show(dialog)
+        dialog:onShowKeyboard()
+    end
+
+    function ui.inputNumber(title, value, min, max, on_ok)
+        local UIManager = require("ui/uimanager")
+        local SpinWidget = require("ui/widget/spinwidget")
+        UIManager:show(SpinWidget:new{
+            title_text = title,
+            value = value,
+            value_min = min,
+            value_max = max,
+            value_step = 5,
+            value_hold_step = 10,
+            callback = function(spin) on_ok(spin.value) end,
+        })
+    end
+
+    return ui
+end
+
+function Menu.new(deps)
+    assert(type(deps) == "table", "deps required")
+    assert(deps.settings and deps.core and deps.scheduler and deps.store,
+        "settings, core, scheduler and store required")
+    local self = setmetatable({}, Menu)
+    self.deps = deps
+    self.ui = setmetatable(deps.ui or {}, { __index = function(t, k)
+        -- Fill in missing helpers from the KOReader defaults, once.
+        local d = rawget(t, "_defaults")
+        if not d then
+            d = defaultUi()
+            rawset(t, "_defaults", d)
+        end
+        return d[k]
+    end })
+    return self
+end
+
+function Menu:_(key)
+    local tr = self.deps.translate
+    if tr then
+        return tr(key)
+    end
+    return key
+end
+
+function Menu:_log(msg)
+    if self.deps.log then
+        self.deps.log(msg)
+    end
+end
+
+function Menu:_refresh()
+    local ok, err = pcall(self.deps.scheduler.refresh, self.deps.scheduler)
+    if not ok then
+        self:_log("RandomImage: refresh failed: " .. tostring(err))
+    end
+end
+
+function Menu:isWallpaperSelected()
+    return self.deps.store:readSetting(Menu.TYPE_KEY) == Menu.WALLPAPER_TYPE
+end
+
+local function updateItems(touchmenu_instance)
+    if touchmenu_instance and touchmenu_instance.updateItems then
+        touchmenu_instance:updateItems()
+    end
+end
+
+-- Wallpaper_Menu item
+
+function Menu:_saveType(value)
+    local store = self.deps.store
+    store:saveSetting(Menu.TYPE_KEY, value)
+    if store.flush then
+        store:flush()
+    end
+end
+
+-- Radio item "Random image from folder (timed)".
+function Menu:wallpaperItem()
+    return {
+        text = self:_("Random image from folder (timed)"),
+        radio = true,
+        checked_func = function()
+            return self:isWallpaperSelected()
+        end,
+        callback = function(touchmenu_instance)
+            self:_saveType(Menu.WALLPAPER_TYPE)
+            if not self.deps.settings:getFolder() then
+                self.ui.info(self:_("Choose an image folder first"))
+            end
+            self:_refresh()
+            updateItems(touchmenu_instance)
+        end,
+    }
+end
+
+-- Finds the Wallpaper submenu: the first sub_item_table that holds radio items.
+local function findRadioList(items, depth)
+    if type(items) ~= "table" or depth > 4 then
+        return nil
+    end
+    for _, item in ipairs(items) do
+        if type(item) == "table" and item.radio then
+            return items
+        end
+    end
+    for _, item in ipairs(items) do
+        if type(item) == "table" and type(item.sub_item_table) == "table" then
+            local found = findRadioList(item.sub_item_table, depth + 1)
+            if found then
+                return found
+            end
+        end
+    end
+    return nil
+end
+
+-- Makes picking any other wallpaper cancel our alarm (Requirement 10.5).
+function Menu:_wrapSibling(item)
+    local original = item.callback
+    if type(original) ~= "function" then
+        return
+    end
+    item.callback = function(...)
+        local r = original(...)
+        self:_refresh()
+        return r
+    end
+end
+
+-- Adds our radio item to the loaded screensaver menu table. Returns true when
+-- a Wallpaper radio list was found.
+function Menu:injectWallpaperItem(menu)
+    local list = findRadioList(type(menu) == "table" and { { sub_item_table = menu } } or nil, 0)
+    if not list then
+        return false
+    end
+    for _, item in ipairs(list) do
+        if type(item) == "table" and item.radio then
+            self:_wrapSibling(item)
+        end
+    end
+    table.insert(list, self:wallpaperItem())
+    return true
+end
+
+-- Wraps `dofile` once. When KOReader loads screensaver_menu.lua, the result is
+-- patched and the original dofile is put back. Returns false when already armed.
+function Menu:patchWallpaperMenu()
+    if self.dofile_original then
+        return false
+    end
+    local original = dofile
+    self.dofile_original = original
+    local this = self
+    dofile = function(path, ...)
+        local result = original(path, ...)
+        if type(path) == "string" and path:match("screensaver_menu%.lua$") then
+            dofile = original
+            this.dofile_original = nil
+            local ok, err = pcall(this.injectWallpaperItem, this, result)
+            if not ok then
+                this:_log("RandomImage: wallpaper menu patch failed: " .. tostring(err))
+            end
+        end
+        return result
+    end
+    return true
+end
+
+-- Tools menu
+
+function Menu:_intervalItem(preset)
+    local key
+    if preset.hours == 1 then
+        key = self:_("1 hour")
+    elseif preset.hours == 3 then
+        key = self:_("3 hours")
+    elseif preset.hours == 6 then
+        key = self:_("6 hours")
+    elseif preset.hours == 12 then
+        key = self:_("12 hours (recommended, saves battery)")
+    else
+        key = self:_("24 hours (recommended, saves battery)")
+    end
+    local minutes = preset.hours * 60
+    return {
+        text = key,
+        radio = true,
+        keep_menu_open = true,
+        checked_func = function()
+            return self.deps.settings:getIntervalMinutes() == minutes
+        end,
+        callback = function(touchmenu_instance)
+            self.deps.settings:setIntervalMinutes(minutes)
+            self:_refresh()
+            updateItems(touchmenu_instance)
+        end,
+    }
+end
+
+local function isPreset(minutes)
+    for _, p in ipairs(Menu.PRESETS) do
+        if p.hours * 60 == minutes then
+            return true
+        end
+    end
+    return false
+end
+
+-- Applies a custom interval typed by the user. Returns true when accepted.
+function Menu:applyCustomInterval(text)
+    local value = tonumber(text)
+    local res = self.deps.core.validateInterval(value)
+    if not res.ok then
+        self.ui.info(self:_("Enter a whole number of minutes, 1 or more."))
+        return false
+    end
+    self.deps.settings:setIntervalMinutes(res.minutes)
+    self:_refresh()
+    if res.warn_short then
+        self.ui.info(self:_("Short intervals drain the battery faster."))
+    end
+    return true
+end
+
+function Menu:_customItem()
+    return {
+        text = self:_("Custom (minutes)..."),
+        radio = true,
+        keep_menu_open = true,
+        checked_func = function()
+            return not isPreset(self.deps.settings:getIntervalMinutes())
+        end,
+        callback = function(touchmenu_instance)
+            self.ui.inputText(self:_("Custom interval (minutes)"),
+                self.deps.settings:getIntervalMinutes(),
+                function(text)
+                    self:applyCustomInterval(text)
+                    updateItems(touchmenu_instance)
+                end)
+        end,
+    }
+end
+
+-- Manual refresh. Never suspends (Requirement 8.2).
+function Menu:changeImageNow()
+    if not self.deps.settings:getFolder() then
+        self.ui.info(self:_("Choose an image folder first"))
+        return "nofolder"
+    end
+    local f = self.deps.change_image
+    local result = "noimages"
+    if f then
+        local ok, r = pcall(f)
+        if ok then
+            result = r
+        else
+            self:_log("RandomImage: change image failed: " .. tostring(r))
+        end
+    end
+    if result == "noimages" then
+        self.ui.info(self:_("The image folder has no usable images."))
+    elseif result == "nofolder" then
+        self.ui.info(self:_("Choose an image folder first"))
+    end
+    return result
+end
+
+-- Sub-menu items of "Random image" in the Tools menu.
+function Menu:buildItems()
+    local settings = self.deps.settings
+
+    local interval_items = {}
+    for _, preset in ipairs(Menu.PRESETS) do
+        interval_items[#interval_items + 1] = self:_intervalItem(preset)
+    end
+    interval_items[#interval_items + 1] = self:_customItem()
+
+    return {
+        {
+            text = self:_("Image folder"),
+            keep_menu_open = true,
+            callback = function(touchmenu_instance)
+                self.ui.chooseFolder(settings:getFolder(), function(path)
+                    settings:setFolder(path)
+                    self:_refresh()
+                    updateItems(touchmenu_instance)
+                end)
+            end,
+        },
+        {
+            text = self:_("Include subfolders"),
+            keep_menu_open = true,
+            checked_func = function()
+                return settings:getSubfolders()
+            end,
+            callback = function(touchmenu_instance)
+                settings:setSubfolders(not settings:getSubfolders())
+                self:_refresh()
+                updateItems(touchmenu_instance)
+            end,
+        },
+        {
+            text = self:_("Refresh interval"),
+            sub_item_table = interval_items,
+        },
+        {
+            text = self:_("Enable timed refresh"),
+            keep_menu_open = true,
+            checked_func = function()
+                return settings:getEnabled()
+            end,
+            callback = function(touchmenu_instance)
+                settings:setEnabled(not settings:getEnabled())
+                self:_refresh()
+                updateItems(touchmenu_instance)
+            end,
+        },
+        {
+            text = self:_("Stop below battery level"),
+            keep_menu_open = true,
+            callback = function(touchmenu_instance)
+                self.ui.inputNumber(self:_("Battery level (%)"),
+                    settings:getMinBattery(), 0, 100,
+                    function(value)
+                        if settings:setMinBattery(tonumber(value)) then
+                            self:_refresh()
+                        end
+                        updateItems(touchmenu_instance)
+                    end)
+            end,
+        },
+        {
+            text = self:_("Change image now"),
+            keep_menu_open = true,
+            callback = function()
+                self:changeImageNow()
+            end,
+        },
+    }
+end
+
+-- Top-level Tools menu entry.
+function Menu:getMenuItem()
+    return {
+        text = self:_("Random image"),
+        sub_item_table = self:buildItems(),
+    }
+end
+
+-- Called from the plugin's addToMainMenu(menu_items).
+function Menu:addToMainMenu(menu_items)
+    menu_items.randomimage = self:getMenuItem()
+end
+
+return Menu
