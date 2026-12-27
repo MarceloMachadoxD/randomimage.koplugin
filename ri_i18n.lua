@@ -71,7 +71,7 @@ function I18N.parsePo(text)
 end
 
 --- Returns the translation for key, or the key itself (English) when the
---- dictionary is missing or has no non-empty entry (Requirements 11.1, 11.5, 11.6).
+--- dictionary is missing or has no non-empty entry (random-image-wake 11.1, 11.5, 11.6).
 ---@param dict table<string, string>|nil
 ---@param key string
 ---@return string

@@ -112,7 +112,7 @@ function Settings:getIntervalMinutes()
 end
 
 --- Stores the interval. A non-integer or a value below 5 is rejected and the
---- previous value is kept (Requirement 2.7).
+--- previous value is kept (random-image-wake 2.7).
 ---@param minutes integer
 ---@return boolean stored
 function Settings:setIntervalMinutes(minutes)

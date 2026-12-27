@@ -217,7 +217,7 @@ end
 
 -- Without this, choosing another wallpaper would leave our alarm pending and the
 -- device would keep waking up for nothing.
--- Makes picking any other wallpaper cancel our alarm (Requirement 10.5).
+-- Makes picking any other wallpaper cancel our alarm (random-image-wake 10.5).
 function Menu:_wrapSibling(item)
     local original = item.callback
     if type(original) ~= "function" then
@@ -349,7 +349,7 @@ function Menu:_customItem()
     }
 end
 
--- Manual refresh. Never suspends (Requirement 8.2).
+-- Manual refresh. Never suspends (random-image-wake 8.2).
 function Menu:changeImageNow()
     if not self.deps.settings:getFolder() then
         self.ui.info(self:_("Choose an image folder first"))

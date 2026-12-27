@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Pure logic for RandomImage: listing, picking, validation, decisions.
 -- Does not require KOReader. Filesystem, rng and loader are injected.
--- The folder is only listed, never written (Requirement 9.4).
+-- The folder is only listed, never written (random-image-wake 9.4).
 --
 -- Reading guide (for readers new to Lua): this file returns one table, `Core`,
 -- and every `function Core.x` is a public function of it, like a static method.
@@ -70,7 +70,7 @@ function Core.listCandidates(fs, folder, include_subfolders)
 end
 
 --- Picks one candidate at random. With more than one candidate the result
---- differs from last_image (Requirement 5.2). Returns nil for an empty list.
+--- differs from last_image (random-image-wake 5.2). Returns nil for an empty list.
 ---@param candidates string[]
 ---@param last_image string|nil
 ---@param rng fun(n: integer): integer returns an integer in 1..n
@@ -90,7 +90,7 @@ function Core.pickImage(candidates, last_image, rng)
 end
 
 --- Picks until a candidate passes load. Failing paths are removed from the
---- working list, so it always terminates (Requirement 5.7).
+--- working list, so it always terminates (random-image-wake 5.7).
 --- `load` is a callback (like a Predicate<String>) that tries to decode the
 --- image; the caller keeps the decoded result, this function only needs a yes/no.
 ---@param candidates string[]
@@ -118,7 +118,7 @@ end
 
 --- Accepts only numbers that are whole minutes >= 1. Everything else is rejected
 --- (nil, strings, NaN, infinity, fractions, values below 1). warn_short is set
---- for accepted values below 60 (Requirements 2.5, 2.6, 2.7).
+--- for accepted values below 60 (random-image-wake 2.5, 2.6, 2.7).
 ---@param value any
 ---@return { ok: boolean, minutes: integer|nil, warn_short: boolean }
 function Core.validateInterval(value)
@@ -141,7 +141,7 @@ end
 ---@field threshold integer|nil percent
 ---@field charging boolean
 
---- True when an RTC alarm must be pending (Requirements 1.5, 3.2, 3.3, 7.2 to
+--- True when an RTC alarm must be pending (random-image-wake 1.5, 3.2, 3.3, 7.2 to
 --- 7.4, 9.3, 10.5, 10.6).
 ---@param state RandomImageState
 ---@return boolean

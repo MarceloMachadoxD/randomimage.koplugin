@@ -3,7 +3,7 @@
 -- RandomImage plugin entry point.
 -- Wires the pure modules (settings, core, cycle, i18n) to the KOReader shell
 -- modules (menu, screensaver, scheduler). Every event handler is guarded, so a
--- failure is logged and KOReader keeps running (Requirement 9.5).
+-- failure is logged and KOReader keeps running (random-image-wake 9.5).
 --
 -- Credit: the wake cycle (RTC alarm, simulated resume, work in onResume, then
 -- suspend again) is inspired by WeatherLockscreen by Andreas Losel (AGPL-3.0,

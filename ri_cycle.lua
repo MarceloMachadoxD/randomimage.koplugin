@@ -30,7 +30,7 @@ local DEFAULT_INTERVAL_MINUTES = 720
 
 --- Runs one Wake_Cycle. Never raises: every step is guarded, a failure is
 --- logged, and the cycle still reaches the next alarm and suspend
---- (Requirements 6.2, 6.3, 7.2).
+--- (random-image-wake 6.2, 6.3, 7.2).
 ---@param deps RandomImageCycleDeps
 ---@return { shown: string|nil, suspended: boolean, rescheduled: boolean }
 function Cycle.run(deps)

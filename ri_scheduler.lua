@@ -79,7 +79,7 @@ function Scheduler:_translate(key)
     return key
 end
 
--- RTC wake-ups need a Kindle with a wakeup manager (Requirement 9.3).
+-- RTC wake-ups need a Kindle with a wakeup manager (random-image-wake 9.3).
 function Scheduler:isSupported()
     local d = self.deps
     local kindle = d.is_kindle
@@ -167,7 +167,7 @@ end
 -- suspend. While charging the device never deep-suspends, so the alarm would
 -- never fire and a regular UI timer is used instead.
 -- Registers the next wake-up `minutes` from now. Always leaves at most one
--- pending task of this plugin (Requirement 2.9, 4.4). While charging, the
+-- pending task of this plugin (random-image-wake 2.9, 4.4). While charging, the
 -- device does not deep-suspend, so a UI timer replaces the RTC alarm.
 function Scheduler:schedule(minutes)
     local d = self.deps
@@ -258,7 +258,7 @@ function Scheduler:onCharging()
     return self:refresh()
 end
 
--- Charger removed: restore the RTC alarm and auto-suspend (Requirement 4.3).
+-- Charger removed: restore the RTC alarm and auto-suspend (random-image-wake 4.3).
 function Scheduler:onNotCharging()
     return self:refresh()
 end
