@@ -3,6 +3,12 @@
 -- Pure logic for RandomImage: listing, picking, validation, decisions.
 -- Does not require KOReader. Filesystem, rng and loader are injected.
 -- The folder is only listed, never written (Requirement 9.4).
+--
+-- Reading guide (for readers new to Lua): this file returns one table, `Core`,
+-- and every `function Core.x` is a public function of it, like a static method.
+-- Functions declared `local` are private to the file. Typical use:
+--   local paths = Core.listCandidates(fs, "/mnt/us/pics", true)
+--   local path  = Core.pickLoadable(paths, last_image, rng, load)
 
 local Core = {}
 
@@ -20,6 +26,7 @@ function Core.isSupportedImage(filename)
     return ext ~= nil and SUPPORTED[ext:lower()] == true
 end
 
+-- Joins a directory and a file name with exactly one "/".
 local function join(dir, name)
     if dir:sub(-1) == "/" then return dir .. name end
     return dir .. "/" .. name
@@ -35,6 +42,7 @@ function Core.listCandidates(fs, folder, include_subfolders)
     local result = {}
     if type(folder) ~= "string" or folder == "" then return result end
 
+    -- Depth-first walk. pcall acts as try/catch: an unreadable folder is skipped.
     local function walk(dir, depth)
         local ok, entries = pcall(fs.list, dir)
         if not ok or type(entries) ~= "table" then return end
@@ -78,6 +86,8 @@ end
 
 --- Picks until a candidate passes load. Failing paths are removed from the
 --- working list, so it always terminates (Requirement 5.7).
+--- `load` is a callback (like a Predicate<String>) that tries to decode the
+--- image; the caller keeps the decoded result, this function only needs a yes/no.
 ---@param candidates string[]
 ---@param last_image string|nil
 ---@param rng fun(n: integer): integer

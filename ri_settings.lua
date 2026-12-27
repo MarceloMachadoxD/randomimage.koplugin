@@ -4,6 +4,13 @@
 -- Pure module: does not require KOReader. The store is injected and must offer
 -- readSetting(key), saveSetting(key, value) and, optionally, flush().
 -- G_reader_settings satisfies this interface.
+--
+-- Reading guide (for readers new to Lua): this is a "class". `Settings` is the
+-- class table, and `Settings.__index = Settings` makes instances created with
+-- setmetatable look up their methods in it. `function Settings:getFolder()`
+-- (colon) is an instance method: `self` is the implicit first argument, so a
+-- call `s:getFolder()` is the same as `Settings.getFolder(s)`. Think of it as a
+-- repository with typed getters, defaults and validation on every setter.
 
 local Settings = {}
 Settings.__index = Settings
@@ -25,6 +32,7 @@ local KEYS = {
 }
 Settings.KEYS = KEYS
 
+--- Creates a settings accessor over the given store (constructor).
 ---@param store { readSetting: fun(self, key: string): any, saveSetting: fun(self, key: string, value: any), flush?: fun(self) }
 ---@return table settings
 function Settings.new(store)
@@ -32,6 +40,8 @@ function Settings.new(store)
     return setmetatable({ store = store }, Settings)
 end
 
+-- Private by convention (leading underscore): saves and flushes to disk so the
+-- value survives a reboot or a crash.
 function Settings:_save(key, value)
     self.store:saveSetting(key, value)
     if self.store.flush then
@@ -43,6 +53,8 @@ local function isInteger(v)
     return type(v) == "number" and v == math.floor(v) and v == v and v ~= math.huge and v ~= -math.huge
 end
 
+-- Reads a boolean setting, falling back to the default when the stored value is
+-- missing or has the wrong type.
 local function readBool(self, name)
     local v = self.store:readSetting(KEYS[name])
     if type(v) ~= "boolean" then

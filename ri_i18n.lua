@@ -3,8 +3,15 @@
 -- Translation lookup for RandomImage.
 -- Pure module: does not require KOReader. The file reader, base directory and
 -- language are injected, so it runs on a PC.
+--
+-- How it works: the English text is the key. The .po file maps an English
+-- string to its Portuguese translation, and anything missing falls back to the
+-- English key itself. Usage in the shell modules:
+--   local _ = I18N.forSettings(G_reader_settings)
+--   _("Change image now")  --> "Trocar imagem agora" when the language is pt_BR
 local I18N = {}
 
+-- Escape sequences allowed inside .po strings.
 local ESCAPES = { n = "\n", t = "\t", r = "\r", ['"'] = '"', ["\\"] = "\\" }
 
 local function unescape(s)
@@ -102,12 +109,14 @@ function I18N.languageFromSettings(store)
     return nil
 end
 
+-- Directory of this file, found from the chunk's source path ("@/path/file.lua").
 local function defaultBaseDir()
     local src = debug.getinfo(1, "S").source or ""
     local dir = src:match("^@(.*)[/\\][^/\\]*$")
     return dir or "."
 end
 
+-- Reads a whole file in binary mode; returns nil when it cannot be opened.
 local function defaultRead(path)
     local f = io.open(path, "rb")
     if not f then

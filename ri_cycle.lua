@@ -9,6 +9,11 @@
 --   suspend()    -> puts the device back to sleep
 --   user_woke()  -> true when the user woke the device or changed the wallpaper
 --   log(msg)     -> optional logger
+--
+-- Reading guide (for readers new to Lua): `deps` is a plain table of functions,
+-- the equivalent of an interface injected through a constructor. Tests pass
+-- fakes, main.lua passes the real KOReader-backed functions. The flow is:
+--   state -> (battery low? stop) -> pick -> show -> schedule -> (user awake? stay) -> suspend
 
 local Cycle = {}
 
