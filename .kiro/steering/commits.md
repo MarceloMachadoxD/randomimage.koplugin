@@ -13,7 +13,7 @@ Kernel-style commits, kept short.
 - Optional for trivial changes. Skip it when the subject says everything.
 - Otherwise leave a blank line, then explain why the change is needed and what was wrong before. The diff already shows what changed.
 - Wrap at 72 columns. Plain prose, no bullet lists, no headings, no emojis.
-- Mention the user-visible effect or the requirement number when it matters, for example `Requirement 7.2`.
+- Mention the user-visible effect or the requirement number when it matters, for example `Requirement 7.2`. When citing a requirement, name the spec folder.
 
 ## Rules
 
@@ -31,5 +31,5 @@ A decode error in pick() aborted the cycle before suspend(), leaving
 the Kindle awake until the battery drained. Wrap the call in pcall and
 log the error so the cycle always reaches suspend().
 
-Requirement 6.2
+Requirement 6.2 from spec folder .kiro/specs/random-image-wake.
 ```
