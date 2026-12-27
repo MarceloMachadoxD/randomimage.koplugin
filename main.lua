@@ -1,0 +1,223 @@
+-- Copyright (C) 2026 Marcelo Machado
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- RandomImage plugin entry point.
+-- Wires the pure modules (settings, core, cycle, i18n) to the KOReader shell
+-- modules (menu, screensaver, scheduler). Every event handler is guarded, so a
+-- failure is logged and KOReader keeps running (Requirement 9.5).
+--
+-- Credit: the wake cycle (RTC alarm, simulated resume, work in onResume, then
+-- suspend again) is inspired by WeatherLockscreen by Andreas Losel (AGPL-3.0,
+-- https://github.com/loeffner/WeatherLockscreen). Only the idea is reused. This
+-- code is written independently.
+local WidgetContainer = require("ui/widget/container/widgetcontainer")
+local logger = require("logger")
+
+-- Make the plugin's own modules requirable, whatever the loader did to the path.
+do
+    local src = debug.getinfo(1, "S").source or ""
+    local dir = src:match("^@(.*)[/\\][^/\\]*$")
+    if dir and not package.path:find(dir .. "/?.lua", 1, true) then
+        package.path = dir .. "/?.lua;" .. package.path
+    end
+end
+
+local Settings = require("ri_settings")
+local Core = require("ri_core")
+local Cycle = require("ri_cycle")
+local I18N = require("ri_i18n")
+local Scheduler = require("ri_scheduler")
+local Screensaver = require("ri_screensaver")
+local Menu = require("ri_menu")
+
+local WALLPAPER_TYPE = "randomimage"
+local CYCLE_MARKER = "randomimage" -- placeholder "path": the saver picks the image itself
+
+-- Shared by all plugin instances (FileManager and Reader each create one).
+local shared
+-- The instance that owns the pending wake-up; only it cancels tasks on close.
+local active
+
+local function log(msg)
+    logger.warn(msg)
+end
+
+-- Runs fn(...) and logs a failure instead of raising it.
+local function guard(name, fn, ...)
+    local ok, result = pcall(fn, ...)
+    if not ok then
+        log("RandomImage: " .. name .. " failed: " .. tostring(result))
+        return nil
+    end
+    return result
+end
+
+local function build()
+    local Device = require("device")
+    local UIManager = require("ui/uimanager")
+    local store = G_reader_settings
+
+    local s = {}
+    s.translate = I18N.forSettings(store)
+    s.settings = Settings.new(store)
+
+    local function powerd()
+        return Device:getPowerDevice()
+    end
+
+    local function wallpaperSelected()
+        return store:readSetting("screensaver_type") == WALLPAPER_TYPE
+    end
+
+    s.scheduler = Scheduler.new({
+        settings = s.settings,
+        core = Core,
+        wakeup_mgr = Device.wakeup_mgr,
+        is_kindle = function() return Device:isKindle() end,
+        powerd = Device.powerd or powerd(),
+        ui_manager = UIManager,
+        plugin_share = require("pluginshare"),
+        is_charging = function() return powerd():isCharging() == true end,
+        battery = function() return powerd():getCapacity() end,
+        wallpaper_selected = wallpaperSelected,
+        on_timer = function()
+            -- Charging timer: the screen is awake, so refresh without suspending.
+            if s.runCycle then s.runCycle(false) end
+        end,
+        notify = function(text)
+            local InfoMessage = require("ui/widget/infomessage")
+            UIManager:show(InfoMessage:new{ text = text })
+        end,
+        translate = s.translate,
+        log = log,
+    })
+
+    s.saver = Screensaver.new({
+        settings = s.settings,
+        core = Core,
+        scheduler = s.scheduler,
+        log = log,
+    })
+
+    -- Wake-cycle state: scheduler state plus the interval ri_cycle schedules with.
+    function s.cycleState()
+        local st = s.scheduler:state()
+        st.interval_minutes = s.settings:getIntervalMinutes()
+        return st
+    end
+
+    -- Runs one Wake_Cycle. With `suspend` false it never suspends (charging timer).
+    function s.runCycle(suspend)
+        return Cycle.run({
+            state = s.cycleState,
+            pick = function() return CYCLE_MARKER end,
+            show = function()
+                if not s.saver:showRandom() then
+                    error("no image could be shown")
+                end
+            end,
+            schedule = function(minutes) return s.scheduler:schedule(minutes) end,
+            suspend = function()
+                if suspend then
+                    powerd():toggleSuspend()
+                end
+            end,
+            -- Stay awake when the user switched wallpaper, or when no suspend is wanted.
+            user_woke = function()
+                return not suspend or not wallpaperSelected()
+            end,
+            log = log,
+        })
+    end
+
+    s.menu = Menu.new({
+        settings = s.settings,
+        core = Core,
+        scheduler = s.scheduler,
+        store = store,
+        translate = s.translate,
+        log = log,
+        change_image = function()
+            if not s.settings:getFolder() then
+                return "nofolder"
+            end
+            if s.saver:showRandom() then
+                return "ok"
+            end
+            return "noimages"
+        end,
+    })
+
+    s.saver:install()
+    return s
+end
+
+local RandomImage = WidgetContainer:extend{
+    name = "randomimage",
+    is_doc_only = false,
+}
+
+function RandomImage:init()
+    guard("init", function()
+        if not shared then
+            shared = build()
+            shared.menu:patchWallpaperMenu()
+        end
+        active = self
+        if self.ui and self.ui.menu then
+            self.ui.menu:registerToMainMenu(self)
+        end
+        shared.scheduler:refresh()
+    end)
+end
+
+function RandomImage:addToMainMenu(menu_items)
+    guard("addToMainMenu", function()
+        shared.menu:addToMainMenu(menu_items)
+        menu_items.randomimage.sorting_hint = "tools"
+    end)
+end
+
+-- Before sleeping: make sure the next wake-up is registered.
+function RandomImage:onSuspend()
+    guard("onSuspend", function()
+        if not shared then return end
+        shared.scheduler:refresh()
+    end)
+end
+
+function RandomImage:onResume()
+    guard("onResume", function()
+        if not shared then return end
+        local sched = shared.scheduler
+        if sched:consumeCyclePending() then
+            shared.runCycle(true)
+        elseif not sched:state().charging then
+            -- The user woke the device: drop the alarm so it cannot suspend
+            -- the device while it is in use. onSuspend registers it again.
+            sched:cancel()
+        end
+    end)
+end
+
+function RandomImage:onCharging()
+    guard("onCharging", function()
+        if shared then shared.scheduler:onCharging() end
+    end)
+end
+
+function RandomImage:onNotCharging()
+    guard("onNotCharging", function()
+        if shared then shared.scheduler:onNotCharging() end
+    end)
+end
+
+function RandomImage:onCloseWidget()
+    guard("onCloseWidget", function()
+        if shared and active == self then
+            shared.scheduler:cancel()
+            active = nil
+        end
+    end)
+end
+
+return RandomImage
