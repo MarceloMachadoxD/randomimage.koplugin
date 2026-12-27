@@ -44,6 +44,25 @@ local function log(msg)
     logger.warn(msg)
 end
 
+-- Progress line in crash.log (info level, visible without debug logging).
+-- Wake cycles only happen on the device, so these lines are the way to see
+-- where a cycle stops.
+local function info(msg)
+    logger.info("RandomImage: " .. tostring(msg))
+end
+
+-- Seconds to wait after painting the new image before suspending again, so the
+-- e-ink panel finishes refreshing and the frame stays on screen while asleep.
+local SETTLE_SECONDS = 5
+
+-- After an RTC wake-up, KOReader closes the old sleep screen about 1 to 2
+-- seconds later (Screensaver:close is delayed). A new image drawn before that
+-- point lands on the old widget and is closed with it, which leaves the file
+-- manager on screen. The cycle therefore waits until the sleep screen is gone,
+-- polling every second for at most this many seconds.
+local CLOSE_POLL_SECONDS = 1
+local CLOSE_POLL_LIMIT = 10
+
 -- Runs fn(...) and logs a failure instead of raising it. Every event handler goes
 -- through this: an uncaught error in a plugin event could break KOReader itself.
 local function guard(name, fn, ...)
@@ -96,6 +115,7 @@ local function build()
         end,
         translate = s.translate,
         log = log,
+        info = info,
     })
 
     s.saver = Screensaver.new({
@@ -114,7 +134,8 @@ local function build()
 
     -- Runs one Wake_Cycle. With `suspend` false it never suspends (charging timer).
     function s.runCycle(suspend)
-        return Cycle.run({
+        info("wake cycle started (suspend=" .. tostring(suspend) .. ")")
+        local result = Cycle.run({
             state = s.cycleState,
             pick = function() return CYCLE_MARKER end,
             show = function()
@@ -125,7 +146,16 @@ local function build()
             schedule = function(minutes) return s.scheduler:schedule(minutes) end,
             suspend = function()
                 if suspend then
-                    powerd():toggleSuspend()
+                    -- Wait for the panel to settle. Skip the suspend when the user
+                    -- woke the device or changed the wallpaper in the meantime.
+                    UIManager:scheduleIn(SETTLE_SECONDS, function()
+                        if Device.screen_saver_mode and wallpaperSelected() then
+                            info("suspending after the wake cycle")
+                            powerd():toggleSuspend()
+                        else
+                            info("not suspending: the user is using the device")
+                        end
+                    end)
                 end
             end,
             -- Stay awake when the user switched wallpaper, or when no suspend is wanted.
@@ -134,6 +164,26 @@ local function build()
             end,
             log = log,
         })
+        info(string.format("wake cycle finished: shown=%s rescheduled=%s suspend_requested=%s",
+            tostring(result.shown), tostring(result.rescheduled), tostring(result.suspended)))
+        return result
+    end
+
+    -- Runs the RTC wake cycle once KOReader has finished closing the old sleep
+    -- screen (Device.screen_saver_mode turns false), so the new image is drawn
+    -- on a fresh widget that nothing closes afterwards.
+    function s.runCycleWhenClosed()
+        local waited = 0
+        local function attempt()
+            if Device.screen_saver_mode and waited < CLOSE_POLL_LIMIT then
+                waited = waited + 1
+                UIManager:scheduleIn(CLOSE_POLL_SECONDS, attempt)
+                return
+            end
+            info("old sleep screen closed after " .. waited .. " s, running the cycle")
+            guard("runCycle", s.runCycle, true)
+        end
+        attempt()
     end
 
     s.menu = Menu.new({
@@ -190,6 +240,7 @@ end
 function RandomImage:onSuspend()
     guard("onSuspend", function()
         if not shared then return end
+        info("onSuspend")
         shared.scheduler:refresh()
     end)
 end
@@ -201,8 +252,10 @@ function RandomImage:onResume()
         if not shared then return end
         local sched = shared.scheduler
         if sched:consumeCyclePending() then
-            shared.runCycle(true)
+            info("onResume: scheduled wake-up, waiting for the old sleep screen to close")
+            shared.runCycleWhenClosed()
         elseif not sched:state().charging then
+            info("onResume: user wake-up, cancelling the pending alarm")
             -- The user woke the device: drop the alarm so it cannot suspend
             -- the device while it is in use. onSuspend registers it again.
             sched:cancel()
