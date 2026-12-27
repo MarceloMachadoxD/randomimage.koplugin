@@ -86,6 +86,31 @@ The KOReader emulator has no RTC and no real suspend. In the emulator you can ch
 
 After the tests, set the interval back to 12 hours.
 
+## Preparing images (optional)
+
+KOReader scales and converts every image on each wake-up. Converting them once on the PC makes each wake-up lighter, gives better quality and much smaller files. `scripts/convert-images.ps1` (in this repository, not in the release zip) writes one grayscale PNG per image, sized for the Kindle 10th generation screen (600×800, 16 gray levels, Floyd-Steinberg dithering).
+
+```powershell
+.\scripts\convert-images.ps1 -InputFolder "C:\Pictures\Kindle"
+```
+
+The results go to `C:\Pictures\Kindle\kindle-ready`. Your originals are never changed. Copy the PNG files to the image folder on the Kindle. Running the script again only converts new or changed images.
+
+Nothing has to be installed. If [ImageMagick](https://imagemagick.org) is installed (`winget install ImageMagick.ImageMagick`), the script uses it automatically: slightly better quality, and it also reads webp, heic and avif. Without it, those formats are skipped and listed in the summary.
+
+| Option | Default | Effect |
+|---|---|---|
+| `-Mode Auto\|Fill\|Fit` | `Auto` | Auto: portrait fills the screen (center crop), landscape fits with borders. |
+| `-Rotate` | off | Rotate landscape images 90° to use the whole screen. |
+| `-Background White\|Black` | `White` | Border color and color behind transparency. |
+| `-Dither FloydSteinberg\|None` | `FloydSteinberg` | Smooth gradients on e-ink. |
+| `-Width` / `-Height` | `600` / `800` | Other Kindle screens. |
+| `-OutputFolder` | `<input>\kindle-ready` | Where the PNG files are written. |
+| `-Engine Auto\|Builtin\|ImageMagick` | `Auto` | Force one engine. |
+| `-Force` | off | Convert again even when up to date. |
+
+If PowerShell blocks the script, run it with `powershell -ExecutionPolicy Bypass -File .\scripts\convert-images.ps1 ...`.
+
 ## Releases
 
 For maintainers. The release zip is built by `scripts/release.ps1` (Windows PowerShell 5.1 or PowerShell 7).

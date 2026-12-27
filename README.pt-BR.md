@@ -86,6 +86,31 @@ O emulador do KOReader não tem RTC nem suspensão real. No emulador você pode 
 
 Depois dos testes, volte o intervalo para 12 horas.
 
+## Preparando as imagens (opcional)
+
+O KOReader redimensiona e converte cada imagem a cada despertar. Converter uma vez no PC deixa cada despertar mais leve, melhora a qualidade e gera arquivos bem menores. O `scripts/convert-images.ps1` (neste repositório, não no zip da release) grava um PNG em cinza por imagem, no tamanho da tela do Kindle de 10ª geração (600×800, 16 tons de cinza, dithering Floyd-Steinberg).
+
+```powershell
+.\scripts\convert-images.ps1 -InputFolder "C:\Imagens\Kindle"
+```
+
+O resultado vai para `C:\Imagens\Kindle\kindle-ready`. As originais nunca são alteradas. Copie os PNG para a pasta de imagens do Kindle. Rodar o script de novo converte só as imagens novas ou alteradas.
+
+Não é preciso instalar nada. Se o [ImageMagick](https://imagemagick.org) estiver instalado (`winget install ImageMagick.ImageMagick`), o script o usa automaticamente: a qualidade fica um pouco melhor e ele também lê webp, heic e avif. Sem ele, esses formatos são pulados e listados no resumo.
+
+| Opção | Padrão | Efeito |
+|---|---|---|
+| `-Mode Auto\|Fill\|Fit` | `Auto` | Auto: retrato preenche a tela (corta o centro), paisagem cabe com bordas. |
+| `-Rotate` | desligado | Gira imagens em paisagem 90° para usar a tela toda. |
+| `-Background White\|Black` | `White` | Cor das bordas e do fundo de imagens transparentes. |
+| `-Dither FloydSteinberg\|None` | `FloydSteinberg` | Degradês suaves na tela e-ink. |
+| `-Width` / `-Height` | `600` / `800` | Outras telas de Kindle. |
+| `-OutputFolder` | `<entrada>\kindle-ready` | Onde os PNG são gravados. |
+| `-Engine Auto\|Builtin\|ImageMagick` | `Auto` | Força um motor. |
+| `-Force` | desligado | Converte de novo mesmo se já estiver atualizado. |
+
+Se o PowerShell bloquear o script, rode com `powershell -ExecutionPolicy Bypass -File .\scripts\convert-images.ps1 ...`.
+
 ## Releases
 
 Para quem mantém o projeto. O zip de release é gerado por `scripts/release.ps1` (Windows PowerShell 5.1 ou PowerShell 7).
