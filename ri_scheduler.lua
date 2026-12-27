@@ -27,6 +27,7 @@
 --   notify             function(text) shows a message to the user
 --   translate          function(key) -> text (defaults to identity)
 --   log                function(msg) (defaults to no-op)
+--   info               function(msg) progress messages (defaults to no-op)
 -- }
 
 local Scheduler = {}
@@ -60,6 +61,14 @@ end
 function Scheduler:_log(msg)
     if self.deps.log then
         self.deps.log(msg)
+    end
+end
+
+-- Progress messages for field debugging. The RTC flow cannot be reproduced on a
+-- PC, so these lines in KOReader's crash.log show where a wake cycle stops.
+function Scheduler:_info(msg)
+    if self.deps.info then
+        pcall(self.deps.info, msg)
     end
 end
 
@@ -167,6 +176,8 @@ function Scheduler:schedule(minutes)
     end
     self:cancel()
     local seconds = minutes * 60
+    self:_info(string.format("scheduling the next wake-up in %d s (charging=%s)",
+        seconds, tostring(self:_charging())))
 
     if self:_charging() then
         local ui = d.ui_manager
@@ -190,7 +201,14 @@ end
 -- Makes the pending wake-up match the current settings and device state.
 -- Returns true when a wake-up is pending afterwards.
 function Scheduler:refresh()
-    if self.deps.core.shouldSchedule(self:state()) then
+    local st = self:state()
+    local should = self.deps.core.shouldSchedule(st)
+    self:_info(string.format(
+        "refresh: supported=%s enabled=%s folder=%s wallpaper=%s battery=%s threshold=%s charging=%s -> schedule=%s",
+        tostring(st.supported), tostring(st.enabled), tostring(st.folder ~= nil),
+        tostring(st.wallpaper_selected), tostring(st.battery), tostring(st.threshold),
+        tostring(st.charging), tostring(should)))
+    if should then
         return self:schedule(self.deps.settings:getIntervalMinutes())
     end
     self:cancel()
@@ -202,6 +220,7 @@ end
 -- RTC alarm fired: ask main.lua to run a cycle on the next resume, and simulate
 -- that resume (Kindle does not leave suspend by itself in this flow).
 function Scheduler:onAlarm()
+    self:_info("RTC alarm callback fired, simulating a resume")
     self.cycle_pending = true
     local p = self.deps.powerd
     if p then
@@ -215,6 +234,7 @@ end
 -- Charging timer fired: the screen is awake, so run the cycle callback
 -- directly. The cycle registers the next wake-up through schedule/refresh.
 function Scheduler:onTimer()
+    self:_info("charging timer fired")
     self.charging_timer_active = false
     self:_releaseAutoSuspend()
     local f = self.deps.on_timer
