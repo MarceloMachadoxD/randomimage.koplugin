@@ -1,0 +1,97 @@
+# RandomImage
+
+[English](README.md)
+
+RandomImage é um plugin do [KOReader](https://koreader.rocks) para Kindle. Enquanto o Kindle está em repouso, o plugin o desperta com o relógio de tempo real (RTC), troca a imagem da tela de descanso por uma imagem aleatória de uma pasta escolhida por você e coloca o aparelho para dormir novamente. A tela não é ligada para você durante esse ciclo.
+
+O alvo principal é o **Kindle de 10ª geração (2019, tela de 6")**.
+
+**Nenhuma rede é usada.** O Wi-Fi nunca é ligado, e suas imagens são apenas lidas, nunca modificadas.
+
+## Recursos
+
+- Escolhe uma imagem aleatória da sua pasta a cada despertar. Não repete a imagem anterior quando há mais de uma disponível.
+- Formatos suportados: png, jpg, jpeg, bmp, gif, webp (sem diferenciar maiúsculas de minúsculas).
+- Busca opcional em subpastas.
+- Intervalos de atualização predefinidos e um valor personalizado.
+- Interrompe os despertares agendados quando a bateria está baixa (padrão 20%).
+- Ação "Trocar imagem agora" para testes.
+- Menus em inglês (padrão) e português do Brasil.
+
+## Instalação
+
+1. Copie a pasta `randomimage.koplugin` para o seu Kindle em:
+
+   ```
+   /mnt/us/koreader/plugins/randomimage.koplugin
+   ```
+
+2. Reinicie o KOReader.
+
+## Uso
+
+### Passo a passo dos menus
+
+1. Abra **Configurações > Tela > Tela de descanso > Papel de parede** e selecione **Imagem aleatória da pasta (temporizada)**. Se ainda não houver pasta definida, o plugin mostra "Escolha primeiro uma pasta de imagens". Selecionar qualquer outro papel de parede desativa o plugin e cancela o alarme.
+2. Abra **Imagem aleatória** no menu Ferramentas. Ele contém:
+   - **Pasta de imagens**: escolha a pasta com suas imagens.
+   - **Incluir subpastas**: busca também dentro das subpastas.
+   - **Intervalo de atualização**: **1 hora**, **3 horas**, **6 horas**, **12 horas (recomendado, economiza bateria)**, **24 horas (recomendado, economiza bateria)** ou **Personalizado (minutos)...** (janela **Intervalo personalizado (minutos)**).
+   - **Ativar atualização temporizada**: liga ou desliga os despertares agendados.
+   - **Parar abaixo do nível de bateria**: abre **Nível de bateria (%)** (padrão 20).
+   - **Trocar imagem agora**: troca a imagem imediatamente e não coloca o Kindle para dormir.
+3. Bloqueie o Kindle. Ele desperta no horário agendado, troca a imagem e volta a dormir.
+
+### Intervalo de atualização
+
+O padrão é **12 horas**. **12 horas** e **24 horas** são recomendados porque cada despertar consome bateria. Os intervalos menores (1, 3 e 6 horas) estão disponíveis se você aceitar o gasto maior de bateria.
+
+Para um **valor personalizado**, informe minutos inteiros (mínimo 1). Valores abaixo de 60 minutos são aceitos com o aviso "Intervalos curtos descarregam a bateria mais rápido." Valores inválidos mostram "Digite um número inteiro de minutos, 1 ou mais." e o intervalo anterior é mantido.
+
+### Bateria
+
+Os despertares agendados são interrompidos quando a bateria está abaixo do nível configurado (padrão 20%), a menos que o Kindle esteja carregando. Depois que você desperta o Kindle com bateria suficiente, o agendamento é retomado.
+
+## Compatibilidade
+
+Os despertares agendados exigem suporte a RTC. Em um aparelho sem esse suporte, o plugin mostra "Os despertares agendados não estão disponíveis neste dispositivo" no menu e não registra nenhum alarme.
+
+## Testes
+
+### Limitação do emulador
+
+O emulador do KOReader não tem RTC nem suspensão real. No emulador você pode verificar os menus, o seletor de pasta, a opção de papel de parede e **Trocar imagem agora**. Não é possível testar os despertares agendados ali. Teste-os no Kindle.
+
+### Checklist para o Kindle de 10ª geração
+
+1. **Teste de 1 minuto**
+   1. Selecione o papel de parede, escolha uma pasta com pelo menos 3 imagens e defina **Personalizado (minutos)...** como 1.
+   2. Bloqueie o Kindle com o botão de energia e espere cerca de 2 minutos.
+   3. Desperte o aparelho. A tela de descanso deve mostrar uma imagem diferente da anterior.
+   4. Repita uma ou duas vezes para confirmar que a imagem muda e que o Kindle volta a dormir a cada vez.
+2. **Botão de energia durante um ciclo**
+   1. Com o intervalo de 1 minuto, pressione o botão de energia perto do momento em que o alarme dispara.
+   2. O KOReader deve continuar funcionando, o Kindle deve ficar acordado como você pediu e nenhum erro deve aparecer.
+   3. Bloqueie novamente e confirme que o próximo ciclo ainda acontece.
+3. **Carregando**
+   1. Conecte o carregador com o Kindle bloqueado e espere alguns minutos.
+   2. A imagem deve continuar mudando no horário (um temporizador é usado durante o carregamento).
+   3. Desconecte o carregador e confirme que o teste de 1 minuto ainda funciona.
+4. **Verificação de bateria com 12 horas**
+   1. Defina o intervalo como **12 horas (recomendado, economiza bateria)**, carregue totalmente e bloqueie o Kindle.
+   2. Anote o nível da bateria, deixe por 24 horas e verifique o nível e se a imagem mudou duas vezes.
+   3. Compare com o consumo que você tem sem o plugin. Tire o intervalo de 1 minuto antes desta verificação.
+
+Depois dos testes, volte o intervalo para 12 horas.
+
+## Créditos
+
+A ideia de despertar o Kindle pelo RTC para atualizar a tela de descanso foi inspirada no [WeatherLockscreen](https://github.com/loeffner/WeatherLockscreen), de Andreas Lösel (AGPL-3.0), cujo recurso "Active Sleep" usa a mesma abordagem. O RandomImage foi escrito de forma independente e não inclui código desse projeto.
+
+## Licença
+
+Licenciado sob a [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). O KOReader também é AGPL-3.0.
+
+## Aviso
+
+O RandomImage é um projeto independente. Não é afiliado, endossado nem patrocinado pela Amazon ou pelo projeto KOReader. Kindle é marca registrada da Amazon.com, Inc. KOReader e WeatherLockscreen pertencem aos seus respectivos autores.

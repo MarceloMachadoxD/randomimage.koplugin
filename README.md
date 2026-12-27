@@ -1,0 +1,97 @@
+# RandomImage
+
+[Português (Brasil)](README.pt-BR.md)
+
+RandomImage is a [KOReader](https://koreader.rocks) plugin for Kindle. While the Kindle is asleep, the plugin wakes it with the real-time clock (RTC), replaces the sleep screen with a random image from a folder you choose, and puts the device back to sleep. The screen is not turned on for you during this cycle.
+
+The primary target is the **Kindle 10th generation (2019, 6" screen)**.
+
+**No network is used.** Wi-Fi is never turned on, and your images are only read, never modified.
+
+## Features
+
+- Picks a random image from your folder on each wake-up. It does not repeat the previous image when more than one is available.
+- Supported formats: png, jpg, jpeg, bmp, gif, webp (case-insensitive).
+- Optional search in subfolders.
+- Refresh interval presets and a custom value.
+- Stops scheduled wake-ups when the battery is low (default 20%).
+- "Change image now" action for testing.
+- Menus in English (default) and Brazilian Portuguese.
+
+## Installation
+
+1. Copy the `randomimage.koplugin` folder to your Kindle at:
+
+   ```
+   /mnt/us/koreader/plugins/randomimage.koplugin
+   ```
+
+2. Restart KOReader.
+
+## Usage
+
+### Menu walkthrough
+
+1. Open **Settings > Screen > Sleep screen > Wallpaper** and select **Random image from folder (timed)**. If no folder is set yet, the plugin shows "Choose an image folder first". Selecting any other wallpaper turns the plugin off and cancels its alarm.
+2. Open **Random image** in the Tools menu. It contains:
+   - **Image folder**: choose the folder with your images.
+   - **Include subfolders**: also search inside subfolders.
+   - **Refresh interval**: **1 hour**, **3 hours**, **6 hours**, **12 hours (recommended, saves battery)**, **24 hours (recommended, saves battery)**, or **Custom (minutes)...** (dialog **Custom interval (minutes)**).
+   - **Enable timed refresh**: turns scheduled wake-ups on or off.
+   - **Stop below battery level**: opens **Battery level (%)** (default 20).
+   - **Change image now**: changes the image immediately and does not put the Kindle to sleep.
+3. Lock the Kindle. It wakes on schedule, changes the image, and goes back to sleep.
+
+### Refresh interval
+
+The default is **12 hours**. **12 hours** and **24 hours** are recommended because each wake-up uses battery. Shorter presets (1, 3 and 6 hours) are available if you accept faster battery drain.
+
+For a **custom value**, enter whole minutes (minimum 1). Values below 60 minutes are accepted with the warning "Short intervals drain the battery faster." Invalid values show "Enter a whole number of minutes, 1 or more." and the previous interval is kept.
+
+### Battery
+
+Scheduled wake-ups stop when the battery is below the configured level (default 20%), unless the Kindle is charging. After you wake the Kindle with enough battery, the schedule resumes.
+
+## Compatibility
+
+Scheduled wake-ups need RTC support. On a device without it, the plugin shows "Scheduled wake-ups are not available on this device" in its menu and registers no alarm.
+
+## Testing
+
+### Emulator limitation
+
+The KOReader emulator has no RTC and no real suspend. In the emulator you can check the menus, the folder chooser, the Wallpaper option and **Change image now**. You cannot test scheduled wake-ups there. Test those on the Kindle.
+
+### Kindle 10th generation checklist
+
+1. **1-minute test**
+   1. Select the wallpaper, choose a folder with at least 3 images, and set **Custom (minutes)...** to 1.
+   2. Lock the Kindle with the power button and wait about 2 minutes.
+   3. Wake it. The sleep screen should show a different image than before.
+   4. Repeat once or twice to confirm the image changes and the Kindle returns to sleep each time.
+2. **Power button during a cycle**
+   1. With the 1-minute interval, press the power button around the time the alarm fires.
+   2. KOReader must keep running, the Kindle must stay awake as you requested, and no error appears.
+   3. Lock it again and confirm the next cycle still happens.
+3. **Charging**
+   1. Connect the charger while the Kindle is locked and wait a few minutes.
+   2. The image should still change on schedule (a timer is used while charging).
+   3. Unplug the charger and confirm the 1-minute test still works.
+4. **12-hour battery check**
+   1. Set the interval to **12 hours (recommended, saves battery)**, charge fully, and lock the Kindle.
+   2. Note the battery level, leave it for 24 hours, and check the level and that the image changed twice.
+   3. Compare with the drain you get without the plugin. Set the interval back from 1 minute before this check.
+
+After the tests, set the interval back to 12 hours.
+
+## Credits
+
+The idea of waking the Kindle with the RTC to refresh the sleep screen was inspired by [WeatherLockscreen](https://github.com/loeffner/WeatherLockscreen) by Andreas Lösel (AGPL-3.0), whose "Active Sleep" feature uses the same approach. RandomImage is written independently and does not include code from that project.
+
+## License
+
+Licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). KOReader is also AGPL-3.0.
+
+## Disclaimer
+
+RandomImage is an independent project. It is not affiliated with, endorsed by, or sponsored by Amazon or the KOReader project. Kindle is a trademark of Amazon.com, Inc. KOReader and WeatherLockscreen belong to their respective authors.
