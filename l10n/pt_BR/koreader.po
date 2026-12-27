@@ -83,8 +83,8 @@ msgid "Short intervals drain the battery faster."
 msgstr "Intervalos curtos descarregam a bateria mais rápido."
 
 #: ri_menu.lua
-msgid "Enter a whole number of minutes, 1 or more."
-msgstr "Digite um número inteiro de minutos, 1 ou mais."
+msgid "Enter a whole number of minutes, 5 or more."
+msgstr "Digite um número inteiro de minutos, 5 ou mais."
 
 #: ri_menu.lua
 msgid "The image folder has no usable images."

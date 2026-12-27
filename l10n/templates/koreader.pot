@@ -83,7 +83,7 @@ msgid "Short intervals drain the battery faster."
 msgstr ""
 
 #: ri_menu.lua
-msgid "Enter a whole number of minutes, 1 or more."
+msgid "Enter a whole number of minutes, 5 or more."
 msgstr ""
 
 #: ri_menu.lua

@@ -19,6 +19,7 @@ Settings.DEFAULTS = {
     subfolders = false,
     enabled = true,
     interval_minutes = 720, -- 12 h
+    min_interval_minutes = 5, -- the Kindle drops alarms shorter than this
     min_battery = 20,
 }
 
@@ -100,22 +101,22 @@ function Settings:setEnabled(value)
     self:_save(KEYS.enabled, value and true or false)
 end
 
---- Refresh interval in minutes (integer >= 1, default 720 = 12 h).
+--- Refresh interval in minutes (integer >= 5, default 720 = 12 h).
 ---@return integer
 function Settings:getIntervalMinutes()
     local v = self.store:readSetting(KEYS.interval_minutes)
-    if isInteger(v) and v >= 1 then
+    if isInteger(v) and v >= Settings.DEFAULTS.min_interval_minutes then
         return v
     end
     return Settings.DEFAULTS.interval_minutes
 end
 
---- Stores the interval. A non-integer or a value below 1 is rejected and the
+--- Stores the interval. A non-integer or a value below 5 is rejected and the
 --- previous value is kept (Requirement 2.7).
 ---@param minutes integer
 ---@return boolean stored
 function Settings:setIntervalMinutes(minutes)
-    if not isInteger(minutes) or minutes < 1 then
+    if not isInteger(minutes) or minutes < Settings.DEFAULTS.min_interval_minutes then
         return false
     end
     self:_save(KEYS.interval_minutes, minutes)

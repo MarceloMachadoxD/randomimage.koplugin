@@ -319,7 +319,7 @@ function Menu:applyCustomInterval(text)
     local value = tonumber(text)
     local res = self.deps.core.validateInterval(value)
     if not res.ok then
-        self.ui.info(self:_("Enter a whole number of minutes, 1 or more."))
+        self.ui.info(self:_("Enter a whole number of minutes, 5 or more."))
         return false
     end
     self.deps.settings:setIntervalMinutes(res.minutes)

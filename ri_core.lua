@@ -15,6 +15,11 @@ local Core = {}
 local SUPPORTED = { png = true, jpg = true, jpeg = true, bmp = true, gif = true, webp = true }
 Core.SUPPORTED_EXTENSIONS = SUPPORTED
 
+--- Shortest accepted refresh interval, in minutes. The Kindle reaches the
+--- ready-to-suspend state about a minute after locking, and KOReader drops an
+--- alarm that is already in the past by then, so shorter intervals never fire.
+Core.MIN_INTERVAL_MINUTES = 5
+
 local MAX_DEPTH = 32 -- guards against symlink loops
 
 --- True when the file name has a supported image extension (case-insensitive).
@@ -120,7 +125,7 @@ function Core.validateInterval(value)
     if type(value) ~= "number"
         or value ~= value
         or value == math.huge or value == -math.huge
-        or value < 1
+        or value < Core.MIN_INTERVAL_MINUTES
         or value % 1 ~= 0 then
         return { ok = false, minutes = nil, warn_short = false }
     end
