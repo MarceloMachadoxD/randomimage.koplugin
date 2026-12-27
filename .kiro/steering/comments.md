@@ -4,7 +4,7 @@
 
 - Write comments in English.
 - Use LuaLS annotations (`---@param`, `---@return`, `---@class`) on public functions of the pure modules (`ri_core`, `ri_cycle`, `ri_i18n`, `ri_settings`). The `---` and `@param` form is also valid LDoc.
-- Name the requirement a function satisfies when it helps, for example `(Requirement 9.3)`.
+- State the rule in plain words first. A requirement number is optional, and when used it always carries the spec folder name, for example `(random-image-wake 9.3)`. Never write a bare number, because it is ambiguous once the repo has more than one spec.
 - In the shell modules (`main`, `ri_menu`, `ri_screensaver`, `ri_scheduler`) comment the why: KOReader and Kindle quirks, not what the code does line by line.
 - Do not generate a documentation site.
 
