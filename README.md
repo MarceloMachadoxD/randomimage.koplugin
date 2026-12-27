@@ -48,7 +48,7 @@ Download `randomimage.koplugin-v<version>.zip` from the Releases tab of the GitH
 
 The default is **12 hours**. **12 hours** and **24 hours** are recommended because each wake-up uses battery. Shorter presets (1, 3 and 6 hours) are available if you accept faster battery drain.
 
-For a **custom value**, enter whole minutes (minimum 1). Values below 60 minutes are accepted with the warning "Short intervals drain the battery faster." Invalid values show "Enter a whole number of minutes, 1 or more." and the previous interval is kept.
+For a **custom value**, enter whole minutes (minimum 5, because the Kindle drops shorter alarms). Values below 60 minutes are accepted with the warning "Short intervals drain the battery faster." Invalid values show "Enter a whole number of minutes, 5 or more." and the previous interval is kept.
 
 ### Battery
 
@@ -66,9 +66,9 @@ The KOReader emulator has no RTC and no real suspend. In the emulator you can ch
 
 ### Kindle 10th generation checklist
 
-1. **5-minute test** (do not use 1 minute: the Kindle needs about a minute after locking before it accepts a wake-up alarm, so alarms shorter than about 2 minutes are dropped)
-   1. Select the wallpaper, choose a folder with at least 3 images, and set **Custom (minutes)...** to 1.
-   2. Lock the Kindle with the power button and wait about 2 minutes.
+1. **5-minute test** (the minimum is 5 minutes: the Kindle needs about a minute after locking before it accepts a wake-up alarm, so shorter alarms are dropped)
+   1. Select the wallpaper, choose a folder with at least 3 images, and set **Custom (minutes)...** to 5.
+   2. Lock the Kindle with the power button and wait about 8 minutes.
    3. Wake it. The sleep screen should show a different image than before.
    4. Repeat once or twice to confirm the image changes and the Kindle returns to sleep each time.
 2. **Power button during a cycle**

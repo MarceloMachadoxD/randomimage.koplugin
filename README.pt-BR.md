@@ -48,7 +48,7 @@ Baixe o `randomimage.koplugin-v<versão>.zip` na aba Releases do repositório no
 
 O padrão é **12 horas**. **12 horas** e **24 horas** são recomendados porque cada despertar consome bateria. Os intervalos menores (1, 3 e 6 horas) estão disponíveis se você aceitar o gasto maior de bateria.
 
-Para um **valor personalizado**, informe minutos inteiros (mínimo 1). Valores abaixo de 60 minutos são aceitos com o aviso "Intervalos curtos descarregam a bateria mais rápido." Valores inválidos mostram "Digite um número inteiro de minutos, 1 ou mais." e o intervalo anterior é mantido.
+Para um **valor personalizado**, informe minutos inteiros (mínimo 5, porque o Kindle descarta alarmes menores). Valores abaixo de 60 minutos são aceitos com o aviso "Intervalos curtos descarregam a bateria mais rápido." Valores inválidos mostram "Digite um número inteiro de minutos, 5 ou mais." e o intervalo anterior é mantido.
 
 ### Bateria
 
@@ -66,9 +66,9 @@ O emulador do KOReader não tem RTC nem suspensão real. No emulador você pode 
 
 ### Checklist para o Kindle de 10ª geração
 
-1. **Teste de 5 minutos** (não use 1 minuto: o Kindle leva cerca de um minuto depois de bloquear até aceitar um alarme de despertar, então alarmes menores que uns 2 minutos são descartados)
-   1. Selecione o papel de parede, escolha uma pasta com pelo menos 3 imagens e defina **Personalizado (minutos)...** como 1.
-   2. Bloqueie o Kindle com o botão de energia e espere cerca de 2 minutos.
+1. **Teste de 5 minutos** (o mínimo é 5 minutos: o Kindle leva cerca de um minuto depois de bloquear até aceitar um alarme de despertar, então alarmes menores são descartados)
+   1. Selecione o papel de parede, escolha uma pasta com pelo menos 3 imagens e defina **Personalizado (minutos)...** como 5.
+   2. Bloqueie o Kindle com o botão de energia e espere cerca de 8 minutos.
    3. Desperte o aparelho. A tela de descanso deve mostrar uma imagem diferente da anterior.
    4. Repita uma ou duas vezes para confirmar que a imagem muda e que o Kindle volta a dormir a cada vez.
 2. **Botão de energia durante um ciclo**

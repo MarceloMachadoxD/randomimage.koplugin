@@ -7,7 +7,7 @@ RandomImage is a KOReader plugin for Kindle (primary target: Kindle 10th generat
 Assumptions made where the request left details open (can be changed during review):
 - The image choice is random but never repeats the image shown immediately before, when more than one image is available.
 - Subfolders are searched only when the user enables that option.
-- The interval is chosen from presets in hours (12 and 24 hours recommended for battery life). A custom value in minutes is also allowed, with a minimum of 1 minute to allow testing on the device.
+- The interval is chosen from presets in hours (12 and 24 hours recommended for battery life). A custom value in minutes is also allowed, with a minimum of 5 minutes, because the Kindle drops wake-up alarms shorter than about 2 minutes.
 
 ## Glossary
 
@@ -56,7 +56,7 @@ Assumptions made where the request left details open (can be changed during revi
 4. WHEN the Refresh_Interval entry is opened for the first time, THE RandomImage SHALL preselect the 12-hour Interval_Preset.
 5. WHERE the user chooses a custom Refresh_Interval, THE RandomImage SHALL accept a value in minutes.
 6. WHEN the user enters a custom Refresh_Interval below 60 minutes, THE RandomImage SHALL show a message that short intervals drain the battery faster and SHALL accept the value.
-7. IF the user enters a Refresh_Interval lower than 1 minute, THEN THE RandomImage SHALL reject the value and keep the previous Refresh_Interval.
+7. IF the user enters a Refresh_Interval lower than 5 minutes, THEN THE RandomImage SHALL reject the value and keep the previous Refresh_Interval.
 8. WHEN the user saves a valid Refresh_Interval, THE RandomImage SHALL persist the value in its settings.
 9. WHEN the user saves a valid Refresh_Interval while scheduling is enabled, THE RandomImage SHALL replace the pending RTC_Alarm with one set to the new Refresh_Interval from the current time.
 
