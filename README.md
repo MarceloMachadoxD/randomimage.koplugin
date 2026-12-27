@@ -66,23 +66,23 @@ The KOReader emulator has no RTC and no real suspend. In the emulator you can ch
 
 ### Kindle 10th generation checklist
 
-1. **1-minute test**
+1. **5-minute test** (do not use 1 minute: the Kindle needs about a minute after locking before it accepts a wake-up alarm, so alarms shorter than about 2 minutes are dropped)
    1. Select the wallpaper, choose a folder with at least 3 images, and set **Custom (minutes)...** to 1.
    2. Lock the Kindle with the power button and wait about 2 minutes.
    3. Wake it. The sleep screen should show a different image than before.
    4. Repeat once or twice to confirm the image changes and the Kindle returns to sleep each time.
 2. **Power button during a cycle**
-   1. With the 1-minute interval, press the power button around the time the alarm fires.
+   1. With the 5-minute interval, press the power button around the time the alarm fires.
    2. KOReader must keep running, the Kindle must stay awake as you requested, and no error appears.
    3. Lock it again and confirm the next cycle still happens.
 3. **Charging**
    1. Connect the charger while the Kindle is locked and wait a few minutes.
    2. The image should still change on schedule (a timer is used while charging).
-   3. Unplug the charger and confirm the 1-minute test still works.
+   3. Unplug the charger and confirm the 5-minute test still works.
 4. **12-hour battery check**
    1. Set the interval to **12 hours (recommended, saves battery)**, charge fully, and lock the Kindle.
    2. Note the battery level, leave it for 24 hours, and check the level and that the image changed twice.
-   3. Compare with the drain you get without the plugin. Set the interval back from 1 minute before this check.
+   3. Compare with the drain you get without the plugin. Set the interval back from 5 minutes before this check.
 
 After the tests, set the interval back to 12 hours.
 

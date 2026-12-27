@@ -66,23 +66,23 @@ O emulador do KOReader não tem RTC nem suspensão real. No emulador você pode 
 
 ### Checklist para o Kindle de 10ª geração
 
-1. **Teste de 1 minuto**
+1. **Teste de 5 minutos** (não use 1 minuto: o Kindle leva cerca de um minuto depois de bloquear até aceitar um alarme de despertar, então alarmes menores que uns 2 minutos são descartados)
    1. Selecione o papel de parede, escolha uma pasta com pelo menos 3 imagens e defina **Personalizado (minutos)...** como 1.
    2. Bloqueie o Kindle com o botão de energia e espere cerca de 2 minutos.
    3. Desperte o aparelho. A tela de descanso deve mostrar uma imagem diferente da anterior.
    4. Repita uma ou duas vezes para confirmar que a imagem muda e que o Kindle volta a dormir a cada vez.
 2. **Botão de energia durante um ciclo**
-   1. Com o intervalo de 1 minuto, pressione o botão de energia perto do momento em que o alarme dispara.
+   1. Com o intervalo de 5 minutos, pressione o botão de energia perto do momento em que o alarme dispara.
    2. O KOReader deve continuar funcionando, o Kindle deve ficar acordado como você pediu e nenhum erro deve aparecer.
    3. Bloqueie novamente e confirme que o próximo ciclo ainda acontece.
 3. **Carregando**
    1. Conecte o carregador com o Kindle bloqueado e espere alguns minutos.
    2. A imagem deve continuar mudando no horário (um temporizador é usado durante o carregamento).
-   3. Desconecte o carregador e confirme que o teste de 1 minuto ainda funciona.
+   3. Desconecte o carregador e confirme que o teste de 5 minutos ainda funciona.
 4. **Verificação de bateria com 12 horas**
    1. Defina o intervalo como **12 horas (recomendado, economiza bateria)**, carregue totalmente e bloqueie o Kindle.
    2. Anote o nível da bateria, deixe por 24 horas e verifique o nível e se a imagem mudou duas vezes.
-   3. Compare com o consumo que você tem sem o plugin. Tire o intervalo de 1 minuto antes desta verificação.
+   3. Compare com o consumo que você tem sem o plugin. Tire o intervalo de 5 minutos antes desta verificação.
 
 Depois dos testes, volte o intervalo para 12 horas.
 
