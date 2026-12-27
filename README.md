@@ -20,6 +20,8 @@ The primary target is the **Kindle 10th generation (2019, 6" screen)**.
 
 ## Installation
 
+Download `randomimage.koplugin-v<version>.zip` from the Releases tab of the GitHub repository and extract it. You get the `randomimage.koplugin` folder. Then:
+
 1. Copy the `randomimage.koplugin` folder to your Kindle at:
 
    ```
@@ -83,6 +85,22 @@ The KOReader emulator has no RTC and no real suspend. In the emulator you can ch
    3. Compare with the drain you get without the plugin. Set the interval back from 1 minute before this check.
 
 After the tests, set the interval back to 12 hours.
+
+## Releases
+
+For maintainers. The release zip is built by `scripts/release.ps1` (Windows PowerShell 5.1 or PowerShell 7).
+
+1. Change `version` in `_meta.lua` and commit.
+2. Run `.\scripts\release.ps1`. It runs the tests (skip with `-SkipTests`) and writes `dist/randomimage.koplugin-v<version>.zip` and a `.sha256` file. The zip holds only the files the Kindle needs, inside a single `randomimage.koplugin` folder.
+3. Tag and publish, for example with the GitHub CLI:
+
+   ```
+   git tag v<version>
+   git push origin v<version>
+   gh release create v<version> dist/randomimage.koplugin-v<version>.zip dist/randomimage.koplugin-v<version>.zip.sha256 --title "v<version>" --generate-notes
+   ```
+
+   Without the CLI, create the release on GitHub and attach the two files.
 
 ## Credits
 
