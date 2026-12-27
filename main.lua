@@ -12,6 +12,9 @@
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local logger = require("logger")
 
+-- KOReader loads plugins without adding their folder to package.path, so a plain
+-- require("ri_core") could fail on some builds. Derive the folder from this
+-- file's own path (debug.getinfo) and prepend it.
 -- Make the plugin's own modules requirable, whatever the loader did to the path.
 do
     local src = debug.getinfo(1, "S").source or ""
@@ -41,7 +44,8 @@ local function log(msg)
     logger.warn(msg)
 end
 
--- Runs fn(...) and logs a failure instead of raising it.
+-- Runs fn(...) and logs a failure instead of raising it. Every event handler goes
+-- through this: an uncaught error in a plugin event could break KOReader itself.
 local function guard(name, fn, ...)
     local ok, result = pcall(fn, ...)
     if not ok then
@@ -51,6 +55,9 @@ local function guard(name, fn, ...)
     return result
 end
 
+-- Composition root: creates every collaborator and wires them together, like a
+-- Spring @Configuration class. KOReader modules are required here, inside the
+-- function, so loading main.lua does not touch the device until the plugin runs.
 local function build()
     local Device = require("device")
     local UIManager = require("ui/uimanager")
@@ -156,6 +163,8 @@ local RandomImage = WidgetContainer:extend{
     is_doc_only = false,
 }
 
+-- KOReader calls init() once per plugin instance: one for the file manager and
+-- another for each opened book. `shared` makes sure build() runs only once.
 function RandomImage:init()
     guard("init", function()
         if not shared then
@@ -185,6 +194,8 @@ function RandomImage:onSuspend()
     end)
 end
 
+-- After waking. Two cases: our alarm fired (cycle pending, run the cycle and go
+-- back to sleep) or the user pressed the power button (just cancel the alarm).
 function RandomImage:onResume()
     guard("onResume", function()
         if not shared then return end
@@ -199,6 +210,8 @@ function RandomImage:onResume()
     end)
 end
 
+-- Charger events swap the RTC alarm for a UI timer, because a charging Kindle
+-- never reaches deep suspend and the RTC would not fire.
 function RandomImage:onCharging()
     guard("onCharging", function()
         if shared then shared.scheduler:onCharging() end

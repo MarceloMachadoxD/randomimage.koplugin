@@ -35,6 +35,8 @@ Scheduler.__index = Scheduler
 -- Must match an entry in l10n/templates/koreader.pot.
 Scheduler.MSG_UNSUPPORTED = "Scheduled wake-ups are not available on this device"
 
+-- Constructor. Reading guide for readers new to Lua: `Scheduler.__index` plus
+-- setmetatable below is how Lua builds a class. `self` is the instance.
 function Scheduler.new(deps)
     assert(type(deps) == "table", "deps required")
     assert(deps.settings and deps.core, "settings and core required")
@@ -152,6 +154,9 @@ function Scheduler:cancel()
     self:_releaseAutoSuspend()
 end
 
+-- Why two mechanisms: on battery, an RTC alarm wakes the Kindle from deep
+-- suspend. While charging the device never deep-suspends, so the alarm would
+-- never fire and a regular UI timer is used instead.
 -- Registers the next wake-up `minutes` from now. Always leaves at most one
 -- pending task of this plugin (Requirement 2.9, 4.4). While charging, the
 -- device does not deep-suspend, so a UI timer replaces the RTC alarm.
@@ -192,6 +197,8 @@ function Scheduler:refresh()
     return false
 end
 
+-- Runs inside KOReader's WakeupMgr callback, before the UI is back. Do no real
+-- work here: only mark the cycle and simulate the resume, so onResume does it.
 -- RTC alarm fired: ask main.lua to run a cycle on the next resume, and simulate
 -- that resume (Kindle does not leave suspend by itself in this flow).
 function Scheduler:onAlarm()

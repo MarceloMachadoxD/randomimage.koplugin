@@ -44,6 +44,9 @@ Menu.PRESETS = {
     { hours = 24, recommended = true },
 }
 
+-- Reading guide for readers new to Lua: this module builds menu definitions as
+-- nested tables ({ text = ..., callback = function() ... end }). KOReader reads
+-- those tables and draws the menu, so there is no view or template layer.
 -- Default dialog helpers (KOReader widgets, loaded on first use)
 
 local function defaultUi()
@@ -212,6 +215,8 @@ local function findRadioList(items, depth)
     return nil
 end
 
+-- Without this, choosing another wallpaper would leave our alarm pending and the
+-- device would keep waking up for nothing.
 -- Makes picking any other wallpaper cancel our alarm (Requirement 10.5).
 function Menu:_wrapSibling(item)
     local original = item.callback
@@ -241,6 +246,10 @@ function Menu:injectWallpaperItem(menu)
     return true
 end
 
+-- Why wrap dofile: KOReader builds the Sleep screen menu by running
+-- screensaver_menu.lua, and exposes no hook to add items. Intercepting that one
+-- load is the least invasive way to get the plugin's radio item into the list.
+-- The wrapper removes itself as soon as it has patched the result.
 -- Wraps `dofile` once. When KOReader loads screensaver_menu.lua, the result is
 -- patched and the original dofile is put back. Returns false when already armed.
 function Menu:patchWallpaperMenu()

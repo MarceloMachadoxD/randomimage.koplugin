@@ -85,6 +85,8 @@ end
 local Saver = {}
 Saver.__index = Saver
 
+-- Constructor. `deps` is merged with the real KOReader modules by defaultDeps,
+-- so production code passes little and tests pass fakes.
 function M.new(deps)
     local d = defaultDeps(deps)
     assert(d.settings and d.core, "settings and core required")
@@ -161,7 +163,8 @@ function Saver:_widgetOnScreen(ss)
     return true
 end
 
--- Picks a loadable image and returns its path and widget, or nil.
+-- Decoding is the expensive step on a Kindle (limited RAM), so only the chosen
+-- image stays in memory. Picks a loadable image and returns its path and widget, or nil.
 -- Decoded images are kept only for the winner; failures are freed.
 function Saver:_pickWidget()
     local d = self.deps
@@ -257,6 +260,9 @@ function Saver:showRandom(ss)
     return true
 end
 
+-- Used when no image could be shown (empty folder, all files corrupt). KOReader's
+-- original show() does not know our type and could draw nothing, so we hand it
+-- "disable" (leave the screen as is) and restore the setting right after.
 -- Runs the original Screensaver.show with the type temporarily "disable".
 function Saver:_fallback(ss, ...)
     local rs = self.deps.reader_settings
@@ -269,6 +275,9 @@ function Saver:_fallback(ss, ...)
     end
 end
 
+-- Monkey patching: Lua tables are mutable, so replacing ss.show is how the plugin
+-- hooks KOReader without editing its code (like a proxy around a bean). The
+-- original function is kept so other screensaver types behave exactly as before.
 -- Wraps Screensaver.show once. Other screensaver types run unchanged.
 function Saver:install()
     if self.installed then return false end
