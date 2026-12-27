@@ -1,0 +1,95 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: randomimage 0.1.0\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: _meta.lua
+msgid "Random image"
+msgstr "Imagem aleatória"
+
+#: _meta.lua
+msgid "Wakes the Kindle on a timer and replaces the sleep screen with a random image from a folder you choose. No network is used."
+msgstr "Acorda o Kindle por um temporizador e troca a tela de descanso por uma imagem aleatória de uma pasta que você escolher. Nenhuma rede é usada."
+
+#: ri_menu.lua (Wallpaper_Menu)
+msgid "Random image from folder (timed)"
+msgstr "Imagem aleatória da pasta (temporizada)"
+
+#: ri_menu.lua
+msgid "Image folder"
+msgstr "Pasta de imagens"
+
+#: ri_menu.lua
+msgid "Include subfolders"
+msgstr "Incluir subpastas"
+
+#: ri_menu.lua
+msgid "Refresh interval"
+msgstr "Intervalo de atualização"
+
+#: ri_menu.lua
+msgid "1 hour"
+msgstr "1 hora"
+
+#: ri_menu.lua
+msgid "3 hours"
+msgstr "3 horas"
+
+#: ri_menu.lua
+msgid "6 hours"
+msgstr "6 horas"
+
+#: ri_menu.lua
+msgid "12 hours (recommended, saves battery)"
+msgstr "12 horas (recomendado, economiza bateria)"
+
+#: ri_menu.lua
+msgid "24 hours (recommended, saves battery)"
+msgstr "24 horas (recomendado, economiza bateria)"
+
+#: ri_menu.lua
+msgid "Custom (minutes)..."
+msgstr "Personalizado (minutos)..."
+
+#: ri_menu.lua
+msgid "Custom interval (minutes)"
+msgstr "Intervalo personalizado (minutos)"
+
+#: ri_menu.lua
+msgid "Enable timed refresh"
+msgstr "Ativar atualização temporizada"
+
+#: ri_menu.lua
+msgid "Stop below battery level"
+msgstr "Parar abaixo do nível de bateria"
+
+#: ri_menu.lua
+msgid "Battery level (%)"
+msgstr "Nível de bateria (%)"
+
+#: ri_menu.lua
+msgid "Change image now"
+msgstr "Trocar imagem agora"
+
+#: ri_menu.lua
+msgid "Choose an image folder first"
+msgstr "Escolha primeiro uma pasta de imagens"
+
+#: ri_menu.lua
+msgid "Short intervals drain the battery faster."
+msgstr "Intervalos curtos descarregam a bateria mais rápido."
+
+#: ri_menu.lua
+msgid "Enter a whole number of minutes, 1 or more."
+msgstr "Digite um número inteiro de minutos, 1 ou mais."
+
+#: ri_menu.lua
+msgid "The image folder has no usable images."
+msgstr "A pasta de imagens não tem imagens utilizáveis."
+
+#: ri_scheduler.lua
+msgid "Scheduled wake-ups are not available on this device"
+msgstr "Os despertares agendados não estão disponíveis neste dispositivo"
