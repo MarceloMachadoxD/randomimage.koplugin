@@ -10,5 +10,5 @@ return {
     name = "randomimage",
     fullname = _("Random image"),
     description = _([[Wakes the Kindle on a timer and replaces the sleep screen with a random image from a folder you choose. No network is used.]]),
-    version = "1.0.0",
+    version = "1.1.0",
 }
