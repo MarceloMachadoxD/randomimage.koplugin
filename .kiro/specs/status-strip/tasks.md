@@ -14,109 +14,109 @@ MyFriend.PET already publishes the contract this plan reads (`pluginshare.myfrie
     - Record the confirmed names and the chosen font size in the "Notes" section of this file and in the header comments of `ri_strip_widget.lua` when it is written
     - _Requirements: 2.6, 2.7, 5.3_
 
-- [ ] 1. Strip settings
-  - [ ] 1.1 Add the strip settings to `ri_settings.lua`
+- [x] 1. Strip settings
+  - [x] 1.1 Add the strip settings to `ri_settings.lua`
     - Add the keys `randomimage_strip_enabled`, `randomimage_strip_pet`, `randomimage_strip_time`, `randomimage_strip_position` and `randomimage_strip_height` with the getters and setters from the design
     - Defaults are `true`, `false`, `false`, `"bottom"` and `9`; `setStripHeight` rejects anything but a whole number from 5 to 15 and keeps the previous value
     - Add LuaLS annotations on the public functions
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.10_
-  - [ ]* 1.2 Write property test for settings round trip and defaults
+  - [x]* 1.2 Write property test for settings round trip and defaults
     - **Property 3: Settings round trip and defaults**
     - **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.10**
-  - [ ]* 1.3 Write property test for invalid settings
+  - [x]* 1.3 Write property test for invalid settings
     - **Property 4: Invalid settings never take effect**
     - **Validates: Requirements 3.5, 3.6**
 
-- [ ] 2. Pet status validator
-  - [ ] 2.1 Create `ri_pet.lua`
+- [x] 2. Pet status validator
+  - [x] 2.1 Create `ri_pet.lua`
     - Implement `read(share)`, `normalize(status)` and `poseSymbol(pose)` as in the design, with no KOReader requires
     - `read` checks `share.version == 1`, calls only `getStatus`, inside `pcall`, and returns a reason string for each failure case; `normalize` copies only the fields in use (including `needs_care` as a strict boolean) and never modifies its input
     - Validate version 1, `departed`, the four needs (whole numbers 0 to 100), the sprite (size 1 to 64, whole non-negative block fields, color 0 to 255, blocks inside the sprite) and the optional icon (same rules, and not larger than the sprite); a bad sprite or icon is dropped alone
     - Add LuaLS annotations on the public functions
     - _Requirements: 5.5, 5.6, 5.8, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.12, 6.14_
-  - [ ]* 2.2 Write property test for the pose symbol
+  - [x]* 2.2 Write property test for the pose symbol
     - **Property 9: Pose symbol**
     - **Validates: Requirements 5.6**
-  - [ ]* 2.3 Write property test for invalid status handling
+  - [x]* 2.3 Write property test for invalid status handling
     - **Property 10: Invalid status degrades without raising**
     - **Validates: Requirements 5.8, 6.4, 6.6, 6.7, 6.12, 6.14**
-  - [ ]* 2.4 Write property test for read-only normalization
+  - [x]* 2.4 Write property test for read-only normalization
     - **Property 11: Normalization is read-only and ignores extra fields**
     - **Validates: Requirements 6.8, 6.9**
-  - [ ] 2.5 Write example tests for `ri_pet.read`
+  - [x] 2.5 Write example tests for `ri_pet.read`
     - Missing share, wrong share version, `getStatus` not a function, `getStatus` returning nil, `getStatus` raising, and a share that raises on any other member access; check the reason text and that exactly one call is made
     - _Requirements: 6.2, 6.3, 6.4, 6.5, 6.8_
 
-- [ ] 3. Strip layout model
-  - [ ] 3.1 Create `ri_strip.lua`
+- [x] 3. Strip layout model
+  - [x] 3.1 Create `ri_strip.lua`
     - Implement `fullHeight`, `minBatteryHeight`, `minPetHeight`, `stripHeight`, `fillWidth`, `spriteScale`, `paintCommands` and `layout` as in the design, with the constants `PADDING = 4`, `BORDER = 2`, `MIN_BAR_W = 20` and the 25 percent width limit
     - `layout` takes the measured `metrics` as numbers, returns nil plus a reason when there is nothing to show, drops the pet with a `pet_reason` when the height is below `minPetHeight` or the bars are narrower than 20 px (after retrying with the Pose_Symbol), and places the Care_Marker
     - The battery text is `"<symbol> <level>%"` with the time appended when given; the bars follow the fixed order; the sprite scale honors both the height and the 25 percent width
     - No KOReader requires; add LuaLS annotations on the public functions
     - _Requirements: 1.2, 1.3, 1.5, 1.8, 1.9, 2.1, 2.2, 2.3, 2.4, 2.5, 2.7, 2.8, 4.1, 4.2, 4.3, 4.7, 4.8, 4.9, 4.10, 5.1, 5.2, 5.3, 5.4, 5.7, 5.8_
-  - [ ]* 3.2 Write property test for the battery text
+  - [x]* 3.2 Write property test for the battery text
     - **Property 1: Battery text shows the whole percent**
     - **Validates: Requirements 1.3, 1.9**
-  - [ ]* 3.3 Write property test for strip geometry
+  - [x]* 3.3 Write property test for strip geometry
     - **Property 2: Strip geometry**
     - **Validates: Requirements 1.8, 2.1, 2.2, 2.3, 2.4, 2.5, 2.7, 2.8**
-  - [ ]* 3.4 Write property test for the bar order
+  - [x]* 3.4 Write property test for the bar order
     - **Property 5: Need bars follow the contract order and the layout is deterministic**
     - **Validates: Requirements 4.1, 4.2, 4.7, 4.8, 4.9**
-  - [ ]* 3.5 Write property test for the bar fill width
+  - [x]* 3.5 Write property test for the bar fill width
     - **Property 6: Bar fill width**
     - **Validates: Requirements 4.3, 4.4, 4.5**
-  - [ ]* 3.6 Write property test for sprite scale and fit
+  - [x]* 3.6 Write property test for sprite scale and fit
     - **Property 7: Sprite scale and fit**
     - **Validates: Requirements 5.1, 5.2, 5.4, 5.5, 5.7**
-  - [ ]* 3.7 Write property test for gray tone preservation
+  - [x]* 3.7 Write property test for gray tone preservation
     - **Property 8: Gray tone is preserved**
     - **Validates: Requirements 5.3**
-  - [ ] 3.8 Write example tests for `ri_strip.layout`
+  - [x] 3.8 Write example tests for `ri_strip.layout`
     - A battery-only layout, a layout without battery (Requirement 1.5), no battery and no pet (nil, Requirement 1.8), the icon at the top right of the sprite at the same scale, an icon larger than the sprite, a 16x16 sprite on the 600x800 screen at the default 9 percent (height 72, scale 4), a wide sprite that drops to a smaller scale before falling back to the symbol, the height 5 percent case where the pet is dropped, a wider pt-BR label that narrows the bars, and a landscape screen
     - _Requirements: 1.5, 1.8, 2.4, 2.7, 2.8, 4.8, 4.9, 5.2, 5.4, 5.7, 5.8_
-  - [ ]* 3.9 Write property test for no overlap
+  - [x]* 3.9 Write property test for no overlap
     - **Property 12: No overlap and everything inside the strip**
     - **Validates: Requirements 1.2, 4.1, 4.10, 5.1**
 
-- [ ] 4. Checkpoint: pure modules
+- [x] 4. Checkpoint: pure modules
   - Ensure all tests pass with `busted`, ask the user if questions arise.
 
-- [ ] 5. Widget builder (shell)
-  - [ ] 5.1 Create `ri_strip_widget.lua`
+- [x] 5. Widget builder (shell)
+  - [x] 5.1 Create `ri_strip_widget.lua`
     - Build the KOReader widgets from the `ri_strip` model: white `FrameContainer`, 2 px border on the image-facing edge, Battery_Cell (with time when the Strip_Time_Option is on), four Need_Bars (label, outline, fill), Pet_Sprite and icon painted with one `fillRect` per paint command, the Pose_Symbol text as fallback and the Care_Marker
     - Measure `text_h`, `label_w`, `battery_w`, `symbol_w` and `mark_w` with the face chosen in task 0 and pass them as `metrics`; read the current screen size on every build
     - Read the battery through the Device power manager (injected) and the Pet_Share through an injected reader; never read the share when the Strip_Option or Pet_Option is off; log each rejection reason with the prefix `RandomImage: strip:`
     - Return `nil, reason` when the strip is off or there is nothing to show; wrap battery and layout work in `pcall`
     - Include the file header comments in English; comment the KOReader quirks confirmed in task 0
     - _Requirements: 1.1, 1.3, 1.4, 1.5, 1.8, 1.9, 2.6, 2.7, 3.9, 4.6, 4.10, 5.3, 6.1, 6.2, 6.3, 6.5, 6.10, 6.11, 6.12, 6.13_
-  - [ ] 5.2 Write example tests for `ri_strip_widget` with mocks
+  - [x] 5.2 Write example tests for `ri_strip_widget` with mocks
     - Strip off (no widget, share spy never called), pet off (share spy never called), pet on (one call), each failure case logs with the `RandomImage: strip:` prefix and falls back to battery only, departed pet, charging symbol passed through, no battery, time shown only when the option is on, and a source scan that the new modules require nothing network related
     - _Requirements: 1.4, 1.9, 3.9, 6.1, 6.2, 6.3, 6.5, 6.6, 6.7, 6.10, 6.11, 6.12, 6.13_
 
-- [ ] 6. Integrate with the sleep screen
-  - [ ] 6.1 Compose the strip in `ri_screensaver.lua`
+- [x] 6. Integrate with the sleep screen
+  - [x] 6.1 Compose the strip in `ri_screensaver.lua`
     - Add the optional `strip` dependency; `_compose(image)` returns an `OverlapGroup` of image and strip, and the plain image when `build` returns nil or raises (the error is logged)
     - `_swapInPlace` replaces the whole composed widget with a full refresh, so the strip is rebuilt with the current battery on every swap; the original `Screensaver.show` is untouched for other wallpaper types
     - _Requirements: 1.1, 1.2, 1.6, 1.7, 6.10_
-  - [ ] 6.2 Write example tests for the composition
+  - [x] 6.2 Write example tests for the composition
     - The image rectangle is unchanged, the swap path rebuilds the strip with a new battery level, a raising strip builder still shows the image, and no strip is built while another wallpaper type is selected
     - Extend `spec/helpers/saver_fakes.lua` if the existing fakes need an `OverlapGroup`
     - _Requirements: 1.2, 1.6, 1.7, 6.10_
 
-- [ ] 7. Menu and translations
-  - [ ] 7.1 Add the strip items to `ri_menu.lua`
+- [x] 7. Menu and translations
+  - [x] 7.1 Add the strip items to `ri_menu.lua`
     - Five items in `buildItems`: strip on/off, show pet on/off, show time on/off, position (top, bottom) and height (spin 5 to 15); each change takes effect at the next draw
     - _Requirements: 3.7, 3.8_
-  - [ ] 7.2 Add the new strings to `l10n/templates/koreader.pot` and `l10n/pt_BR/koreader.po`
+  - [x] 7.2 Add the new strings to `l10n/templates/koreader.pot` and `l10n/pt_BR/koreader.po`
     - Use the final menu wording from 7.1. Menu entries, "Top", "Bottom", "Food", "Mood", "Energy" and "Bath", with pt-BR translations
     - _Requirements: 4.6, 7.1, 7.2_
-  - [ ] 7.3 Write example tests for the menu and translations
+  - [x] 7.3 Write example tests for the menu and translations
     - The built menu holds the five controls, a changed setting is read at the next build, and every new msgid in the template has a pt-BR entry
     - _Requirements: 3.7, 3.8, 7.1_
 
-- [ ] 8. Wire `main.lua`
-  - [ ] 8.1 Create the strip widget with the real dependencies and pass it to `Screensaver.new`
+- [x] 8. Wire `main.lua`
+  - [x] 8.1 Create the strip widget with the real dependencies and pass it to `Screensaver.new`
     - Battery from `Device:getPowerDevice()` (guarded by `Device:hasBattery()`, a false result gives `battery = nil`), Pet_Share reader `function() return require("pluginshare").myfriendpet end`, clock `os.date("%H:%M")`, `ri_i18n` translate, KOReader logger
     - Keep all handlers guarded: an error in the strip setup must not stop the plugin from loading
     - _Requirements: 1.3, 1.4, 1.5, 6.10_
@@ -124,15 +124,15 @@ MyFriend.PET already publishes the contract this plan reads (`pluginshare.myfrie
     - Run the emulator with the plugin: battery only, with time, with and without a MyFriend.PET save, a pet needing care, both positions, heights 5 and 15, portrait and landscape; confirm the font size and that the pt-BR labels fit
     - _Requirements: 2.2, 2.3, 2.6, 2.7, 4.8, 5.3_
 
-- [ ] 9. Documentation
-  - [ ] 9.1 Update `README.md` and `README.pt-BR.md`
+- [x] 9. Documentation
+  - [x] 9.1 Update `README.md` and `README.pt-BR.md`
     - Describe the strip options and the Pet_Share contract version 1 that RandomImage reads; mention that the pet needs MyFriend.PET installed and that nothing else is required
     - _Requirements: 8.1_
-  - [ ] 9.2 Update `.kiro/steering/structure.md` and `docs/manual-tests.md`
+  - [x] 9.2 Update `.kiro/steering/structure.md` and `docs/manual-tests.md`
     - List `ri_pet`, `ri_strip` (pure) and `ri_strip_widget` (shell); add the manual Kindle checks from the design
     - _Requirements: 8.2, 8.3_
 
-- [ ] 10. Final checkpoint
+- [x] 10. Final checkpoint
   - Ensure all tests pass with `busted`, ask the user if questions arise.
 
 ## Notes
@@ -140,7 +140,7 @@ MyFriend.PET already publishes the contract this plan reads (`pluginshare.myfrie
 - Tasks marked `*` are optional property tests. They are linked one to one with the properties in the design.
 - Wake cycle safety: the strip must never stop the device from reaching `suspend`. Task 6.1 and its test cover this.
 - Commits follow the project rules (`module: imperative summary`, one logical change each, `busted` passing). Cite the spec folder `.kiro/specs/status-strip` when a body mentions a requirement.
-- Spike results (task 0.1): to be filled in when the task is done.
+- Spike (task 0.1) and the emulator check (task 8.2) are not done: there is no KOReader emulator on the development machine. The shell was written from the calls MyFriend.PET already makes on the device (Blitbuffer:paintRect, Font:getFace, TextWidget, OverlapGroup). Still unconfirmed: that Blitbuffer.gray(level) exists (the painter falls back to Blitbuffer.Color8(value)), that overlap_offset places the strip in OverlapGroup, the font size 17 in i_strip_widget.lua, and the refresh after a swap in place. Run the manual checks in section 6 of docs/manual-tests.md and fix what they show.
 
 ## Task Dependency Graph
 
