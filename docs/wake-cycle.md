@@ -21,9 +21,11 @@ code can change, so reread these files if the behavior stops matching:
    simulates a power-button press.
 3. The Resume event arrives. `onResume` sees the pending flag and runs the
    cycle.
-4. The cycle waits until the previous sleep screen is gone (the poll), waits a
-   short settle delay, draws a new image, schedules the next alarm, checks
-   whether the user woke the device, and suspends.
+4. The cycle waits until the previous sleep screen is gone (the poll), draws a
+   new image, and schedules the next alarm.
+5. The suspend step waits a short settle delay. It then suspends, but only if
+   the device is still in the sleep screen and the wallpaper is still
+   `randomimage`. Otherwise it leaves the device awake.
 
 ## Why the cycle polls `Device.screen_saver_mode`
 
@@ -68,9 +70,13 @@ of hanging.
 
 ### Settle delay and delay values seen in logs
 
-After the flag clears, the cycle waits 5 seconds (the settle delay) before it
-draws. This gives the system time to finish the wake-up refresh. It is a
-tuning value of this plugin, not something KOReader defines.
+The settle delay comes after the image is drawn and the next alarm is
+scheduled, not before. The suspend step of `runCycle` in `main.lua` calls
+`UIManager:scheduleIn(SETTLE_SECONDS, ...)` with 5 seconds. When the timer
+fires, it calls `toggleSuspend` only if `Device.screen_saver_mode` is still
+true and the wallpaper is still `randomimage`. The wait lets the e-ink panel
+finish refreshing, so the new frame stays on screen while the device sleeps.
+It is a tuning value of this plugin, not something KOReader defines.
 
 In `crash.log` the close usually shows up 1 to 2 seconds after the Resume. That
 figure is an observation on one device. The KOReader source does not promise
