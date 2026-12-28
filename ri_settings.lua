@@ -28,6 +28,7 @@ Settings.DEFAULTS = {
     strip_height = 9, -- percent of the screen height
     min_strip_height = 5,
     max_strip_height = 15,
+    strip_evolution = "ready", -- "off", "ready" or "progress"
 }
 
 local KEYS = {
@@ -42,6 +43,7 @@ local KEYS = {
     strip_time = "randomimage_strip_time",
     strip_position = "randomimage_strip_position",
     strip_height = "randomimage_strip_height",
+    strip_evolution = "randomimage_strip_evolution",
 }
 Settings.KEYS = KEYS
 
@@ -246,6 +248,29 @@ function Settings:setStripHeight(percent)
         return false
     end
     self:_save(KEYS.strip_height, percent)
+    return true
+end
+
+--- Evolution hint mode of the strip: "off", "ready" or "progress"
+--- (default "ready") (strip-evolution 2.1, 2.2).
+---@return "off"|"ready"|"progress"
+function Settings:getStripEvolution()
+    local v = self.store:readSetting(KEYS.strip_evolution)
+    if v == "off" or v == "ready" or v == "progress" then
+        return v
+    end
+    return Settings.DEFAULTS.strip_evolution
+end
+
+--- Stores the evolution mode. Anything but "off", "ready" or "progress" is
+--- rejected and the previous value is kept (strip-evolution 2.3).
+---@param mode "off"|"ready"|"progress"
+---@return boolean stored
+function Settings:setStripEvolution(mode)
+    if mode ~= "off" and mode ~= "ready" and mode ~= "progress" then
+        return false
+    end
+    self:_save(KEYS.strip_evolution, mode)
     return true
 end
 

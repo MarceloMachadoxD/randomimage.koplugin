@@ -45,6 +45,34 @@ describe("status-strip settings", function()
         end)
     end)
 
+    it("Feature: strip-evolution, Property 3: evolution setting", function()
+        -- **Validates: Requirements 2.1, 2.2, 2.3**
+        local VALID = { "off", "ready", "progress" }
+        assert.equals("ready", Settings.new(memStore()):getStripEvolution())
+
+        Gen.property("Feature: strip-evolution, Property 3", function(g)
+            -- Valid value: round trip through a fresh Settings on the same store.
+            local store = memStore()
+            local mode = g:pick(VALID)
+            assert.is_true(Settings.new(store):setStripEvolution(mode))
+            assert.equals(mode, Settings.new(store):getStripEvolution())
+
+            -- Invalid stored value: the getter falls back to the default.
+            local bad = g:pick({ "x", "", "READY", "Off", 0, 1, {}, true, false, 9.5 })
+            local raw = memStore()
+            raw.data["randomimage_strip_evolution"] = bad
+            assert.equals("ready", Settings.new(raw):getStripEvolution())
+
+            -- Invalid given value: the setter refuses and keeps the previous one.
+            local st = Settings.new(memStore())
+            local prev = g:pick(VALID)
+            assert.is_true(st:setStripEvolution(prev))
+            assert.is_false(st:setStripEvolution(bad))
+            assert.is_false(st:setStripEvolution(nil))
+            assert.equals(prev, st:getStripEvolution())
+        end)
+    end)
+
     it("Feature: status-strip, Property 4: invalid settings never take effect", function()
         -- **Validates: Requirements 3.5, 3.6**
         Gen.property("Feature: status-strip, Property 4", function(g)
