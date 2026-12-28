@@ -89,11 +89,31 @@ local function copySprite(s)
     return sprite, reason
 end
 
+-- Copies { kind, ready, progress } when valid; remaining, unit and unknown
+-- fields are ignored (strip-evolution 4.4). Returns nil plus a reason otherwise.
+local function copyEvolution(e)
+    if type(e) ~= "table" then
+        return nil, "evolution is not a table"
+    end
+    if e.kind ~= "evolve" and e.kind ~= "new_monster" then
+        return nil, "evolution kind is not evolve or new_monster"
+    end
+    if type(e.ready) ~= "boolean" then
+        return nil, "evolution ready is not a boolean"
+    end
+    local p = e.progress
+    if not (isInteger(p) and p >= 0 and p <= 100) then
+        return nil, "evolution progress is not a whole number from 0 to 100"
+    end
+    return { kind = e.kind, ready = e.ready, progress = p }
+end
+
 --- Validates a Pet_Status table already obtained.
 ---@param status any
----@return table|nil pet  { needs, pose, sleeping, needs_care, sprite|nil }
+---@return table|nil pet  { needs, pose, sleeping, needs_care, sprite|nil, evolution|nil }
 ---@return string|nil reason  English text for the log when pet is nil
 ---@return string|nil sprite_reason  set when only the sprite or icon was rejected
+---@return string|nil evolution_reason  set when only the evolution was rejected
 function Pet.normalize(status)
     if type(status) ~= "table" then
         return nil, "pet status is not a table"
@@ -126,7 +146,11 @@ function Pet.normalize(status)
     if status.sprite ~= nil then
         pet.sprite, sprite_reason = copySprite(status.sprite)
     end
-    return pet, nil, sprite_reason
+    local evolution_reason
+    if status.evolution ~= nil then
+        pet.evolution, evolution_reason = copyEvolution(status.evolution)
+    end
+    return pet, nil, sprite_reason, evolution_reason
 end
 
 --- Reads the share and returns a clean pet table. Calls only getStatus, once,
@@ -135,6 +159,7 @@ end
 ---@return table|nil pet
 ---@return string|nil reason
 ---@return string|nil sprite_reason
+---@return string|nil evolution_reason  passed through from normalize
 function Pet.read(share)
     if type(share) ~= "table" then
         return nil, "MyFriend.PET share is not available"

@@ -12,7 +12,8 @@ end
 
 local function deepEqual(a, b)
     if type(a) ~= type(b) then return false end
-    if type(a) ~= "table" then return a == b end
+    -- NaN is the only value not equal to itself; two NaN count as the same
+    if type(a) ~= "table" then return a == b or (a ~= a and b ~= b) end
     for k, v in pairs(a) do
         if not deepEqual(v, b[k]) then return false end
     end
@@ -154,6 +155,72 @@ describe("ri_pet", function()
         end)
     end)
 
+    it("Feature: strip-evolution, Property 4: invalid evolution costs only the evolution", function()
+        -- **Validates: Requirements 4.1, 4.2, 4.3, 4.4**
+        local function genEvolution(g)
+            return {
+                kind = g:pick({ "evolve", "new_monster" }),
+                ready = g:bool(),
+                progress = g:int(0, 100),
+            }
+        end
+        Gen.property("Feature: strip-evolution, Property 4", function(g)
+            local st = genStatus(g)
+            local base = Pet.normalize(deepCopy(st))
+
+            -- invalid evolution: pet intact, no evolution, a reason, no raise
+            local bad = deepCopy(st)
+            local ev = genEvolution(g)
+            local mutate = g:int(1, 5)
+            if mutate == 1 then
+                ev = g:pick({ 42, "evolve", true, false, 0 })
+            elseif mutate == 2 then
+                ev.kind = g:pick({ "Evolve", "", 1, true, {}, "new" })
+            elseif mutate == 3 then
+                ev.ready = g:pick({ 1, 0, "true", {}, "" })
+            elseif mutate == 4 then
+                ev.progress = g:pick({ -1, 101, 50.5, "50", true, {}, 0 / 0, 1 / 0, -1 / 0 })
+            else
+                ev[g:pick({ "kind", "ready", "progress" })] = nil
+            end
+            bad.evolution = ev
+            local before = deepCopy(bad)
+            local ok, pet, reason, sprite_reason, evolution_reason = pcall(Pet.normalize, bad)
+            assert.is_true(ok, tostring(pet))
+            assert.is_table(pet)
+            assert.is_nil(reason)
+            assert.is_nil(pet.evolution)
+            assert.is_string(evolution_reason)
+            assert.same(base.needs, pet.needs)
+            assert.equals(base.pose, pet.pose)
+            assert.equals(base.sleeping, pet.sleeping)
+            assert.equals(base.needs_care, pet.needs_care)
+            assert.is_true(deepEqual(base.sprite, pet.sprite))
+            assert.is_true(deepEqual(before, bad))
+            assert.equals(base.sprite ~= nil, pet.sprite ~= nil)
+            assert.is_nil(sprite_reason)
+
+            -- valid evolution: only kind, ready, progress are copied
+            local good = deepCopy(st)
+            local valid = genEvolution(g)
+            good.evolution = deepCopy(valid)
+            good.evolution.remaining = g:int(0, 500)
+            good.evolution.unit = g:pick({ "pages", "days" })
+            good.evolution[g:string(1, 6, "abcdefghij")] = g:int(0, 9)
+            local snapshot = deepCopy(good)
+            local got, r, _, er = Pet.normalize(good)
+            assert.is_nil(r)
+            assert.is_nil(er)
+            assert.is_true(deepEqual(snapshot, good))
+            assert.is_true(deepEqual(valid, got.evolution))
+
+            -- unknown fields do not change the result
+            local plain = deepCopy(st)
+            plain.evolution = deepCopy(valid)
+            assert.is_true(deepEqual(Pet.normalize(plain), got))
+        end)
+    end)
+
     describe("read", function()
         local function share(getStatus, version)
             return { version = version == nil and 1 or version, getStatus = getStatus }
@@ -217,4 +284,54 @@ describe("ri_pet", function()
             assert.same({ "getStatus", "version" }, touched)
         end)
     end)
+end)
+
+describe("ri_pet evolution reasons", function()
+    -- Feature: strip-evolution, examples for Requirements 1.7, 4.1, 4.2
+    local sprite = { w = 2, h = 1, blocks = { { x = 0, y = 0, w = 2, color = 0 } } }
+    local function status(evolution)
+        return {
+            version = 1,
+            needs = { fullness = 10, happiness = 20, energy = 30, hygiene = 40 },
+            pose = "sad",
+            sprite = sprite,
+            evolution = evolution,
+        }
+    end
+
+    it("nil evolution gives no evolution and no reason (1.7)", function()
+        local pet, reason, sprite_reason, evo_reason = Pet.normalize(status(nil))
+        assert.is_table(pet)
+        assert.is_nil(reason)
+        assert.is_nil(sprite_reason)
+        assert.is_nil(pet.evolution)
+        assert.is_nil(evo_reason)
+    end)
+
+    local cases = {
+        { "a non-table value", "x" },
+        { "a number", 5 },
+        { "a wrong kind", { kind = "grow", ready = true, progress = 10 } },
+        { "a missing kind", { ready = true, progress = 10 } },
+        { "a non-boolean ready", { kind = "evolve", ready = "yes", progress = 10 } },
+        { "progress 101", { kind = "evolve", ready = false, progress = 101 } },
+        { "progress -1", { kind = "new_monster", ready = false, progress = -1 } },
+        { "progress 50.5", { kind = "evolve", ready = false, progress = 50.5 } },
+    }
+    for _, c in ipairs(cases) do
+        it("drops " .. c[1] .. " with an English reason and keeps needs and sprite (4.1, 4.2)", function()
+            local pet, reason, sprite_reason, evo_reason = Pet.normalize(status(c[2]))
+            assert.is_table(pet)
+            assert.is_nil(reason)
+            assert.is_nil(sprite_reason)
+            assert.is_nil(pet.evolution)
+            assert.is_string(evo_reason)
+            assert.matches("^evolution %a+ .+%w$", evo_reason)
+            assert.matches("%s", evo_reason)
+            assert.same({ fullness = 10, happiness = 20, energy = 30, hygiene = 40 }, pet.needs)
+            assert.equals("sad", pet.pose)
+            assert.is_table(pet.sprite)
+            assert.equals(2, pet.sprite.w)
+        end)
+    end
 end)
