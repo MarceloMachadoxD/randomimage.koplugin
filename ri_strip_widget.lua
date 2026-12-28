@@ -14,9 +14,9 @@
 -- KOReader notes (taken from MyFriend.PET, which paints the same way; not yet
 -- confirmed on the emulator, see spec status-strip task 0):
 --   * the painter fills rectangles with Blitbuffer:paintRect(x, y, w, h, color);
---   * gray tones are built with Blitbuffer.gray(level) when it exists, else
---     Blitbuffer.Color8(value). The Kindle panel shows 16 gray levels, so
---     neighbouring tones may look the same;
+--   * gray tones are built with Blitbuffer.Color8(value) (koreader-base has no
+--     Blitbuffer.gray). The Kindle panel shows 16 gray levels, so neighbouring
+--     tones may look the same;
 --   * Screen:getWidth() and getHeight() already follow the rotation, so the
 --     strip is built from the size in use when the image is drawn.
 --
@@ -205,11 +205,9 @@ function M.withKoreader(deps)
         end,
     }
 
-    -- One gray tone from the contract's 0..255 value.
+    -- One gray tone from the contract's 0..255 value. koreader-base has no
+    -- Blitbuffer.gray, so build the tone with Color8 directly.
     local function gray(value)
-        if type(Blitbuffer.gray) == "function" then
-            return Blitbuffer.gray(value / 255)
-        end
         return Blitbuffer.Color8(value)
     end
 
