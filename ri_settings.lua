@@ -21,6 +21,13 @@ Settings.DEFAULTS = {
     interval_minutes = 720, -- 12 h
     min_interval_minutes = 5, -- the Kindle drops alarms shorter than this
     min_battery = 20,
+    strip_enabled = true,
+    strip_pet = false,
+    strip_time = false,
+    strip_position = "bottom",
+    strip_height = 9, -- percent of the screen height
+    min_strip_height = 5,
+    max_strip_height = 15,
 }
 
 local KEYS = {
@@ -30,6 +37,11 @@ local KEYS = {
     interval_minutes = "randomimage_interval_minutes",
     min_battery = "randomimage_min_battery",
     last_image = "randomimage_last_image",
+    strip_enabled = "randomimage_strip_enabled",
+    strip_pet = "randomimage_strip_pet",
+    strip_time = "randomimage_strip_time",
+    strip_position = "randomimage_strip_position",
+    strip_height = "randomimage_strip_height",
 }
 Settings.KEYS = KEYS
 
@@ -157,6 +169,84 @@ end
 ---@param path string
 function Settings:setLastImage(path)
     self:_save(KEYS.last_image, path)
+end
+
+--- Status strip drawn over the image (default true) (status-strip 3.1).
+---@return boolean
+function Settings:getStripEnabled()
+    return readBool(self, "strip_enabled")
+end
+
+---@param value boolean
+function Settings:setStripEnabled(value)
+    self:_save(KEYS.strip_enabled, value and true or false)
+end
+
+--- Pet cell in the strip (default false) (status-strip 3.2).
+---@return boolean
+function Settings:getStripPet()
+    return readBool(self, "strip_pet")
+end
+
+---@param value boolean
+function Settings:setStripPet(value)
+    self:_save(KEYS.strip_pet, value and true or false)
+end
+
+--- Clock time of the battery reading in the strip (default false) (status-strip 3.10).
+---@return boolean
+function Settings:getStripTime()
+    return readBool(self, "strip_time")
+end
+
+---@param value boolean
+function Settings:setStripTime(value)
+    self:_save(KEYS.strip_time, value and true or false)
+end
+
+--- Strip edge, "top" or "bottom" (default "bottom") (status-strip 3.3).
+---@return "top"|"bottom"
+function Settings:getStripPosition()
+    local v = self.store:readSetting(KEYS.strip_position)
+    if v == "top" or v == "bottom" then
+        return v
+    end
+    return Settings.DEFAULTS.strip_position
+end
+
+--- Stores the position. Anything but "top" or "bottom" is rejected.
+---@param position "top"|"bottom"
+---@return boolean stored
+function Settings:setStripPosition(position)
+    if position ~= "top" and position ~= "bottom" then
+        return false
+    end
+    self:_save(KEYS.strip_position, position)
+    return true
+end
+
+--- Strip height as a whole percent of the screen height, 5..15 (default 9)
+--- (status-strip 3.4).
+---@return integer
+function Settings:getStripHeight()
+    local v = self.store:readSetting(KEYS.strip_height)
+    if isInteger(v) and v >= Settings.DEFAULTS.min_strip_height and v <= Settings.DEFAULTS.max_strip_height then
+        return v
+    end
+    return Settings.DEFAULTS.strip_height
+end
+
+--- Stores the height. Anything but a whole number from 5 to 15 is rejected and
+--- the previous value is kept (status-strip 3.6).
+---@param percent integer
+---@return boolean stored
+function Settings:setStripHeight(percent)
+    if not isInteger(percent) or percent < Settings.DEFAULTS.min_strip_height
+        or percent > Settings.DEFAULTS.max_strip_height then
+        return false
+    end
+    self:_save(KEYS.strip_height, percent)
+    return true
 end
 
 return Settings
