@@ -93,3 +93,39 @@ msgstr "A pasta de imagens não tem imagens utilizáveis."
 #: ri_scheduler.lua
 msgid "Scheduled wake-ups are not available on this device"
 msgstr "Os despertares agendados não estão disponíveis neste dispositivo"
+#: ri_menu.lua
+msgid "Status strip"
+msgstr "Barra de status"
+#: ri_menu.lua
+msgid "Show battery strip"
+msgstr "Mostrar barra de bateria"
+#: ri_menu.lua
+msgid "Show pet in the strip"
+msgstr "Mostrar o pet na barra"
+#: ri_menu.lua
+msgid "Show time of reading"
+msgstr "Mostrar hora da leitura"
+#: ri_menu.lua
+msgid "Strip position"
+msgstr "Posição da barra"
+#: ri_menu.lua
+msgid "Top"
+msgstr "Topo"
+#: ri_menu.lua
+msgid "Bottom"
+msgstr "Rodapé"
+#: ri_menu.lua
+msgid "Strip height (%)"
+msgstr "Altura da barra (%)"
+#: ri_strip_widget.lua
+msgid "Food"
+msgstr "Fome"
+#: ri_strip_widget.lua
+msgid "Mood"
+msgstr "Humor"
+#: ri_strip_widget.lua
+msgid "Energy"
+msgstr "Energia"
+#: ri_strip_widget.lua
+msgid "Bath"
+msgstr "Banho"

@@ -93,3 +93,39 @@ msgstr ""
 #: ri_scheduler.lua
 msgid "Scheduled wake-ups are not available on this device"
 msgstr ""
+#: ri_menu.lua
+msgid "Status strip"
+msgstr ""
+#: ri_menu.lua
+msgid "Show battery strip"
+msgstr ""
+#: ri_menu.lua
+msgid "Show pet in the strip"
+msgstr ""
+#: ri_menu.lua
+msgid "Show time of reading"
+msgstr ""
+#: ri_menu.lua
+msgid "Strip position"
+msgstr ""
+#: ri_menu.lua
+msgid "Top"
+msgstr ""
+#: ri_menu.lua
+msgid "Bottom"
+msgstr ""
+#: ri_menu.lua
+msgid "Strip height (%)"
+msgstr ""
+#: ri_strip_widget.lua
+msgid "Food"
+msgstr ""
+#: ri_strip_widget.lua
+msgid "Mood"
+msgstr ""
+#: ri_strip_widget.lua
+msgid "Energy"
+msgstr ""
+#: ri_strip_widget.lua
+msgid "Bath"
+msgstr ""

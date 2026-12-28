@@ -25,7 +25,7 @@
 --                info(text)
 --                chooseFolder(start_path, on_pick)
 --                inputText(title, default, on_ok)
---                inputNumber(title, value, min, max, on_ok)
+--                inputNumber(title, value, min, max, on_ok, step)
 --   log        function(msg) (defaults to no-op)
 -- }
 
@@ -99,7 +99,7 @@ local function defaultUi()
         dialog:onShowKeyboard()
     end
 
-    function ui.inputNumber(title, value, min, max, on_ok)
+    function ui.inputNumber(title, value, min, max, on_ok, step)
         local UIManager = require("ui/uimanager")
         local SpinWidget = require("ui/widget/spinwidget")
         UIManager:show(SpinWidget:new{
@@ -107,8 +107,8 @@ local function defaultUi()
             value = value,
             value_min = min,
             value_max = max,
-            value_step = 5,
-            value_hold_step = 10,
+            value_step = step or 5,
+            value_hold_step = (step or 5) * 2,
             callback = function(spin) on_ok(spin.value) end,
         })
     end
@@ -373,6 +373,55 @@ function Menu:changeImageNow()
     return result
 end
 
+-- Sub-menu "Status strip". Changes need no scheduler refresh: the strip is
+-- rebuilt the next time an image is drawn (status-strip 3.8).
+function Menu:_stripItems()
+    local settings = self.deps.settings
+    local function toggle(text, get, set)
+        return {
+            text = self:_(text),
+            keep_menu_open = true,
+            checked_func = function() return get(settings) end,
+            callback = function(touchmenu_instance)
+                set(settings, not get(settings))
+                updateItems(touchmenu_instance)
+            end,
+        }
+    end
+    local function position(text, value)
+        return {
+            text = self:_(text),
+            radio = true,
+            keep_menu_open = true,
+            checked_func = function() return settings:getStripPosition() == value end,
+            callback = function(touchmenu_instance)
+                settings:setStripPosition(value)
+                updateItems(touchmenu_instance)
+            end,
+        }
+    end
+    return {
+        toggle("Show battery strip", settings.getStripEnabled, settings.setStripEnabled),
+        toggle("Show pet in the strip", settings.getStripPet, settings.setStripPet),
+        toggle("Show time of reading", settings.getStripTime, settings.setStripTime),
+        {
+            text = self:_("Strip position"),
+            sub_item_table = { position("Top", "top"), position("Bottom", "bottom") },
+        },
+        {
+            text = self:_("Strip height (%)"),
+            keep_menu_open = true,
+            callback = function(touchmenu_instance)
+                self.ui.inputNumber(self:_("Strip height (%)"), settings:getStripHeight(), 5, 15,
+                    function(value)
+                        settings:setStripHeight(tonumber(value))
+                        updateItems(touchmenu_instance)
+                    end, 1)
+            end,
+        },
+    }
+end
+
 -- Sub-menu items of "Random image" in the Tools menu.
 function Menu:buildItems()
     local settings = self.deps.settings
@@ -436,6 +485,10 @@ function Menu:buildItems()
                         updateItems(touchmenu_instance)
                     end)
             end,
+        },
+        {
+            text = self:_("Status strip"),
+            sub_item_table = self:_stripItems(),
         },
         {
             text = self:_("Change image now"),
