@@ -129,3 +129,21 @@ msgstr ""
 #: ri_strip_widget.lua
 msgid "Bath"
 msgstr ""
+#: ri_strip_widget.lua
+msgid "Evo"
+msgstr ""
+#: ri_strip_widget.lua
+msgid "New"
+msgstr ""
+#: ri_menu.lua
+msgid "Evolution hint"
+msgstr ""
+#: ri_menu.lua
+msgid "Off"
+msgstr ""
+#: ri_menu.lua
+msgid "Only when ready"
+msgstr ""
+#: ri_menu.lua
+msgid "With progress"
+msgstr ""

@@ -129,3 +129,21 @@ msgstr "Energia"
 #: ri_strip_widget.lua
 msgid "Bath"
 msgstr "Banho"
+#: ri_strip_widget.lua
+msgid "Evo"
+msgstr "Evo"
+#: ri_strip_widget.lua
+msgid "New"
+msgstr "Novo"
+#: ri_menu.lua
+msgid "Evolution hint"
+msgstr "Dica de evolução"
+#: ri_menu.lua
+msgid "Off"
+msgstr "Desligada"
+#: ri_menu.lua
+msgid "Only when ready"
+msgstr "Só quando pronto"
+#: ri_menu.lua
+msgid "With progress"
+msgstr "Com progresso"

@@ -46,11 +46,43 @@ local function readFile(path)
 end
 
 describe("strip menu", function()
-    it("holds the five strip controls", function()
+    it("evolution hint radio selects off, ready and progress without refresh", function()
+        local menu, settings, refreshes = newMenu({})
+        local items = find(find(menu:buildItems(), "Status strip").sub_item_table, "Evolution hint").sub_item_table
+        assert.equals(3, #items)
+        local off, ready, progress = find(items, "Off"), find(items, "Only when ready"), find(items, "With progress")
+        assert.is_true(ready.checked_func())
+        progress.callback()
+        assert.equals("progress", settings:getStripEvolution())
+        assert.is_true(progress.checked_func())
+        assert.is_false(ready.checked_func())
+        off.callback()
+        assert.equals("off", settings:getStripEvolution())
+        assert.equals(0, refreshes())
+    end)
+
+    -- strip-evolution 5.4: exactly one check mark at any time, and no refresh per selection.
+    it("evolution hint keeps one check mark and lists the items in order", function()
+        local menu, settings, refreshes = newMenu({})
+        local items = find(find(menu:buildItems(), "Status strip").sub_item_table, "Evolution hint").sub_item_table
+        local values = { Off = "off", ["Only when ready"] = "ready", ["With progress"] = "progress" }
+        assert.same({ "Off", "Only when ready", "With progress" },
+            { items[1].text, items[2].text, items[3].text })
+        for _, selected in ipairs(items) do
+            selected.callback()
+            assert.equals(values[selected.text], settings:getStripEvolution())
+            for _, item in ipairs(items) do
+                assert.equals(item == selected, item.checked_func(), item.text)
+            end
+            assert.equals(0, refreshes())
+        end
+    end)
+
+    it("holds the six strip controls", function()
         local menu = newMenu({})
         local strip = find(menu:buildItems(), "Status strip")
         local items = strip.sub_item_table
-        assert.equals(5, #items)
+        assert.equals(6, #items)
         find(items, "Show battery strip")
         find(items, "Show pet in the strip")
         find(items, "Show time of reading")
@@ -128,6 +160,22 @@ describe("strip translations", function()
             assert.is_truthy(pot:find('msgid "' .. id .. '"', 1, true), id)
         end
         assert.equals("Fome", po["Food"])
+    end)
+
+    -- strip-evolution 5.1: the evolution hint strings exist in both files.
+    it("the evolution hint strings are in the template and translated", function()
+        local expected = {
+            Evo = "Evo",
+            New = "Novo",
+            ["Evolution hint"] = "Dica de evolução",
+            Off = "Desligada",
+            ["Only when ready"] = "Só quando pronto",
+            ["With progress"] = "Com progresso",
+        }
+        for id, text in pairs(expected) do
+            assert.is_truthy(pot:find('msgid "' .. id .. '"', 1, true), id)
+            assert.equals(text, po[id], id)
+        end
     end)
 
     it("falls back to English when a translation is missing", function()

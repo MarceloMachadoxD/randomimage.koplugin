@@ -400,10 +400,30 @@ function Menu:_stripItems()
             end,
         }
     end
+    local function evolution(text, value)
+        return {
+            text = self:_(text),
+            radio = true,
+            keep_menu_open = true,
+            checked_func = function() return settings:getStripEvolution() == value end,
+            callback = function(touchmenu_instance)
+                settings:setStripEvolution(value)
+                updateItems(touchmenu_instance)
+            end,
+        }
+    end
     return {
         toggle("Show battery strip", settings.getStripEnabled, settings.setStripEnabled),
         toggle("Show pet in the strip", settings.getStripPet, settings.setStripPet),
         toggle("Show time of reading", settings.getStripTime, settings.setStripTime),
+        {
+            text = self:_("Evolution hint"),
+            sub_item_table = {
+                evolution("Off", "off"),
+                evolution("Only when ready", "ready"),
+                evolution("With progress", "progress"),
+            },
+        },
         {
             text = self:_("Strip position"),
             sub_item_table = { position("Top", "top"), position("Bottom", "bottom") },
