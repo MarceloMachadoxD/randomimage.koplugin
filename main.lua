@@ -30,6 +30,9 @@ local Cycle = require("ri_cycle")
 local I18N = require("ri_i18n")
 local Scheduler = require("ri_scheduler")
 local Screensaver = require("ri_screensaver")
+local RiStrip = require("ri_strip")
+local RiPet = require("ri_pet")
+local StripWidget = require("ri_strip_widget")
 local Menu = require("ri_menu")
 
 local WALLPAPER_TYPE = "randomimage"
@@ -118,10 +121,36 @@ local function build()
         info = info,
     })
 
+    -- Status strip over the image. A failure to set it up must not stop the
+    -- plugin from loading, so the saver then simply runs without a strip.
+    local strip = guard("strip setup", function()
+        return StripWidget.new(StripWidget.withKoreader({
+            settings = s.settings,
+            strip = RiStrip,
+            pet = RiPet,
+            translate = s.translate,
+            battery = function()
+                if not Device:hasBattery() then return nil end
+                local pd = powerd()
+                local level = pd:getCapacity()
+                return {
+                    level = level,
+                    symbol = pd:getBatterySymbol(pd:isCharged(), pd:isCharging(), level),
+                }
+            end,
+            -- MyFriend.PET publishes its read-only status here (contract version 1).
+            pet_share = function() return require("pluginshare").myfriendpet end,
+            clock = function() return os.date("%H:%M") end,
+            screen = Device.screen,
+            log = log,
+        }))
+    end)
+
     s.saver = Screensaver.new({
         settings = s.settings,
         core = Core,
         scheduler = s.scheduler,
+        strip = strip,
         log = log,
     })
 

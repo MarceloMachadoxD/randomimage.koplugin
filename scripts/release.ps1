@@ -33,7 +33,8 @@ $pluginDir = 'randomimage.koplugin'
 $files = @(
     '_meta.lua', 'main.lua',
     'ri_core.lua', 'ri_cycle.lua', 'ri_i18n.lua', 'ri_menu.lua',
-    'ri_scheduler.lua', 'ri_screensaver.lua', 'ri_settings.lua',
+    'ri_pet.lua', 'ri_scheduler.lua', 'ri_screensaver.lua', 'ri_settings.lua',
+    'ri_strip.lua', 'ri_strip_widget.lua',
     'LICENSE', 'README.md', 'README.pt-BR.md'
 )
 $folders = @('l10n')
