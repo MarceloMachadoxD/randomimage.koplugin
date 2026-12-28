@@ -86,6 +86,8 @@ O emulador do KOReader não tem RTC nem suspensão real. No emulador você pode 
 
 Depois dos testes, volte o intervalo para 12 horas.
 
+Guias em inglês: [docs/manual-tests.md](docs/manual-tests.md) (linhas do `crash.log` de um ciclo e o que cada uma indica) e [docs/wake-cycle.md](docs/wake-cycle.md) (por que o ciclo faz polling e o callback do alarme não agenda).
+
 ## Preparando as imagens (opcional)
 
 O KOReader redimensiona e converte cada imagem a cada despertar. Converter uma vez no PC deixa cada despertar mais leve, melhora a qualidade e gera arquivos bem menores. O `scripts/convert-images.ps1` (neste repositório, não no zip da release) grava um PNG em cinza por imagem, no tamanho da tela do Kindle de 10ª geração (600×800, 16 tons de cinza, dithering Floyd-Steinberg).

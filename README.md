@@ -86,6 +86,8 @@ The KOReader emulator has no RTC and no real suspend. In the emulator you can ch
 
 After the tests, set the interval back to 12 hours.
 
+For the `crash.log` lines of a wake cycle and what each one means, see [docs/manual-tests.md](docs/manual-tests.md). For why the cycle polls and why the alarm callback never schedules, see [docs/wake-cycle.md](docs/wake-cycle.md).
+
 ## Preparing images (optional)
 
 KOReader scales and converts every image on each wake-up. Converting them once on the PC makes each wake-up lighter, gives better quality and much smaller files. `scripts/convert-images.ps1` (in this repository, not in the release zip) writes one grayscale PNG per image, sized for the Kindle 10th generation screen (600×800, 16 gray levels, Floyd-Steinberg dithering).
