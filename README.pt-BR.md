@@ -79,9 +79,7 @@ Quando o pet está para mudar, um texto curto aparece ao lado do desenho do pet,
 
 A opção de menu é **Dica de evolução** (en: Evolution hint), dentro de **Barra de status**, e vale na próxima vez que uma imagem for desenhada. O texto não muda a altura da barra. Ele tira largura das barras de necessidade apenas enquanto aparece. Quando as barras ficariam estreitas demais, a dica é a primeira coisa a sair, antes do desenho do pet e antes do próprio pet, e uma linha começando com RandomImage: strip: é escrita no log. Um valor de evolução ausente ou inválido vindo do MyFriend.PET remove apenas a dica.
 
-O pet exige apenas o MyFriend.PET instalado. O RandomImage só lê o status somente leitura que o MyFriend.PET publica na tabela pluginshare do KOReader (pluginshare.myfriendpet, contrato versão 1, função getStatus()). Usa ersion, 
-eeds, pose, sleeping, 
-eeds_care, departed e sprite, ignora qualquer outro campo e nunca altera o pet. O pet não precisa ser o papel de parede escolhido. Quando o status falta ou é inválido, quando o pet foi embora ou quando o desenho é inválido, a barra volta para a bateria (ou para uma carinha em texto, no caso do desenho) e escreve no log uma linha que começa com RandomImage: strip:. Nenhuma rede é usada.
+O pet exige apenas o MyFriend.PET instalado. O RandomImage só lê o status somente leitura que o MyFriend.PET publica na tabela pluginshare do KOReader (`pluginshare.myfriendpet`, contrato versão 1, função `getStatus()`). Usa `version`, `needs`, `pose`, `sleeping`, `needs_care`, `departed`, `evolution` e `sprite`, ignora qualquer outro campo e nunca altera o pet. O pet não precisa ser o papel de parede escolhido. Quando o status falta ou é inválido, quando o pet foi embora ou quando o desenho é inválido, a barra volta para a bateria (ou para uma carinha em texto, no caso do desenho) e escreve no log uma linha que começa com RandomImage: strip:. Nenhuma rede é usada.
 
 ## Compatibilidade
 
