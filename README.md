@@ -16,6 +16,7 @@ The primary target is the **Kindle 10th generation (2019, 6" screen)**.
 - Refresh interval presets and a custom value.
 - Stops scheduled wake-ups when the battery is low (default 20%).
 - "Change image now" action for testing.
+- Optional status strip over the image with the battery level and, if you use the MyFriend.PET plugin, your pet.
 - Menus in English (default) and Brazilian Portuguese.
 
 ## Installation
@@ -41,6 +42,7 @@ Download `randomimage.koplugin-v<version>.zip` from the Releases tab of the GitH
    - **Refresh interval**: **1 hour**, **3 hours**, **6 hours**, **12 hours (recommended, saves battery)**, **24 hours (recommended, saves battery)**, or **Custom (minutes)...** (dialog **Custom interval (minutes)**).
    - **Enable timed refresh**: turns scheduled wake-ups on or off.
    - **Stop below battery level**: opens **Battery level (%)** (default 20).
+   - **Status strip**: the battery strip and the pet (see [Status strip](#status-strip)).
    - **Change image now**: changes the image immediately and does not put the Kindle to sleep.
 3. Lock the Kindle. It wakes on schedule, changes the image, and goes back to sleep.
 
@@ -53,6 +55,22 @@ For a **custom value**, enter whole minutes (minimum 5, because the Kindle drops
 ### Battery
 
 Scheduled wake-ups stop when the battery is below the configured level (default 20%), unless the Kindle is charging. After you wake the Kindle with enough battery, the schedule resumes.
+
+### Status strip
+
+A strip is drawn over the image, at the bottom or at the top of the screen. It does not resize the image. It shows the battery level and, when you turn it on, your MyFriend.PET pet: the monster, the four needs as bars (Food, Mood, Energy, Bath) and a ! when the pet needs care.
+
+Options in **Random image > Status strip**:
+
+- **Show battery strip**: on by default.
+- **Show pet in the strip**: off by default.
+- **Show time of reading**: adds the clock time of the battery reading. The strip is drawn at each wake-up, so the level is the one at that moment. Off by default.
+- **Strip position**: **Top** or **Bottom** (default).
+- **Strip height (%)**: 5 to 15 percent of the screen height (default 9, about 72 px on a 600x800 screen). With only the battery, the strip is half as tall. If the height is too small for the pet, only the battery is shown.
+
+The pet needs MyFriend.PET installed and nothing else. RandomImage only reads the read-only status that MyFriend.PET publishes in KOReader's pluginshare table (pluginshare.myfriendpet, contract version 1, function getStatus()). It uses ersion, 
+eeds, pose, sleeping, 
+eeds_care, departed and sprite, ignores any other field, and never changes the pet. The pet does not need to be the selected wallpaper. When the status is missing or invalid, a departed pet, or a problem with the drawing, the strip falls back to the battery (or to a text face for a bad drawing) and writes a line starting with RandomImage: strip: to the log. No network is used.
 
 ## Compatibility
 

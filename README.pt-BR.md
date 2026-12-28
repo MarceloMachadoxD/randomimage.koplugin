@@ -16,6 +16,7 @@ O alvo principal é o **Kindle de 10ª geração (2019, tela de 6")**.
 - Intervalos de atualização predefinidos e um valor personalizado.
 - Interrompe os despertares agendados quando a bateria está baixa (padrão 20%).
 - Ação "Trocar imagem agora" para testes.
+- Barra de status opcional sobre a imagem, com o nível da bateria e, se você usa o plugin MyFriend.PET, o seu pet.
 - Menus em inglês (padrão) e português do Brasil.
 
 ## Instalação
@@ -41,6 +42,7 @@ Baixe o `randomimage.koplugin-v<versão>.zip` na aba Releases do repositório no
    - **Intervalo de atualização**: **1 hora**, **3 horas**, **6 horas**, **12 horas (recomendado, economiza bateria)**, **24 horas (recomendado, economiza bateria)** ou **Personalizado (minutos)...** (janela **Intervalo personalizado (minutos)**).
    - **Ativar atualização temporizada**: liga ou desliga os despertares agendados.
    - **Parar abaixo do nível de bateria**: abre **Nível de bateria (%)** (padrão 20).
+   - **Barra de status**: a barra de bateria e o pet (veja [Barra de status](#barra-de-status)).
    - **Trocar imagem agora**: troca a imagem imediatamente e não coloca o Kindle para dormir.
 3. Bloqueie o Kindle. Ele desperta no horário agendado, troca a imagem e volta a dormir.
 
@@ -53,6 +55,22 @@ Para um **valor personalizado**, informe minutos inteiros (mínimo 5, porque o K
 ### Bateria
 
 Os despertares agendados são interrompidos quando a bateria está abaixo do nível configurado (padrão 20%), a menos que o Kindle esteja carregando. Depois que você desperta o Kindle com bateria suficiente, o agendamento é retomado.
+
+### Barra de status
+
+Uma barra é desenhada sobre a imagem, no rodapé ou no topo da tela. Ela não redimensiona a imagem. Mostra o nível da bateria e, se você ligar, o seu pet do plugin MyFriend.PET: o monstro, as quatro necessidades em barras (Fome, Humor, Energia, Banho) e um ! quando o pet precisa de cuidado.
+
+Opções em **Imagem aleatória > Barra de status**:
+
+- **Mostrar barra de bateria**: ligada por padrão.
+- **Mostrar o pet na barra**: desligada por padrão.
+- **Mostrar hora da leitura**: acrescenta a hora em que a bateria foi lida. A barra é desenhada a cada despertar, então o nível é o daquele momento. Desligada por padrão.
+- **Posição da barra**: **Topo** ou **Rodapé** (padrão).
+- **Altura da barra (%)**: de 5 a 15 por cento da altura da tela (padrão 9, cerca de 72 px em uma tela de 600x800). Só com a bateria, a barra tem metade da altura. Se a altura for pequena demais para o pet, só a bateria aparece.
+
+O pet exige apenas o MyFriend.PET instalado. O RandomImage só lê o status somente leitura que o MyFriend.PET publica na tabela pluginshare do KOReader (pluginshare.myfriendpet, contrato versão 1, função getStatus()). Usa ersion, 
+eeds, pose, sleeping, 
+eeds_care, departed e sprite, ignora qualquer outro campo e nunca altera o pet. O pet não precisa ser o papel de parede escolhido. Quando o status falta ou é inválido, quando o pet foi embora ou quando o desenho é inválido, a barra volta para a bateria (ou para uma carinha em texto, no caso do desenho) e escreve no log uma linha que começa com RandomImage: strip:. Nenhuma rede é usada.
 
 ## Compatibilidade
 

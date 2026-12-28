@@ -173,3 +173,47 @@ intervals wake the device often and drain the battery. Set the interval back to
 8. **User wake-up.** Wake the Kindle yourself before the alarm. Expected:
    `onResume: user wake-up, cancelling the pending alarm`, and the next lock
    registers the alarm again.
+
+## 6. Status strip
+
+The strip is built each time an image is drawn. Every log line about it starts
+with `RandomImage: strip:`. Use `grep "RandomImage: strip"` to see why a pet or
+the strip itself is missing. Open **Tools > Random image > Status strip** for
+the options. Lock and wake the Kindle (or use **Change image now**) after each
+change, because a change applies at the next draw.
+
+1. **Battery only.** Strip on, pet off. Expected: a thin strip with the battery
+   symbol and the percent, at the bottom, and the image unchanged above it.
+2. **Time of reading.** Turn on **Show time of reading**. Expected: the clock
+   time follows the percent.
+3. **Pet with a normal monster.** Turn on **Show pet in the strip** with
+   MyFriend.PET installed and a pet that has a drawing. Expected: the monster at
+   the left, four bars (Food, Mood, Energy, Bath) in two rows, the battery at
+   the right. Compare the bars with the values in MyFriend.PET.
+4. **Pet without a drawing.** Use a monster that only has a PNG. Expected: a
+   text face (`:)`, `:(`, `z` or `:|`) in place of the drawing.
+5. **Pet needing care.** Let a need fall low until MyFriend.PET reports that
+   the pet needs care. Expected: a `!` next to the monster.
+6. **Departed pet (Care Mode).** Expected: battery only and the log line
+   `RandomImage: strip: pet not shown: the pet has departed`.
+7. **MyFriend.PET missing or disabled.** Expected: battery only and a log line
+   `pet not shown: MyFriend.PET share is not available`. The sleep cycle is not
+   affected.
+8. **Position.** Switch between **Top** and **Bottom**. Expected: the strip sits
+   at that edge with a black line on the side facing the image.
+9. **Height.** Try 5 and 15. At 5 with the pet on, expected: battery only and
+   the log line `pet not shown: strip height is too small for the pet`. At 15
+   the pet strip is taller and the drawing is larger.
+10. **Orientation.** Rotate KOReader to landscape and lock. Expected: the strip
+    spans the new width and nothing overlaps.
+11. **Battery symbols.** Check a low battery and the charging symbol. Expected:
+    the same symbols as the KOReader footer.
+12. **Translations.** Switch KOReader to Portuguese. Expected: the menu entries
+    and the labels (Fome, Humor, Energia, Banho) are translated, and the labels
+    do not overlap the bars.
+13. **Ghosting.** After a swap in place (**Change image now** while the sleep
+    screen is shown), check the strip and the image for ghosting of the
+    previous image.
+14. **Wake cycle.** With the strip and the pet on, run the checklist in section
+    5. Expected: the cycle ends with `suspending after the wake cycle` and the
+    Kindle sleeps as before.
