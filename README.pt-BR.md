@@ -6,6 +6,12 @@ RandomImage é um plugin do [KOReader](https://koreader.rocks) para Kindle. Enqu
 
 O alvo principal é o **Kindle de 10ª geração (2019, tela de 6")**.
 
+<p align="center">
+  <img src="docs/images/sleep-strip.jpg" width="360" alt="Tela de descanso de um Kindle com uma foto aleatória e, embaixo, a barra de status: o gato do MyFriend.PET, as quatro necessidades em barras, a dica Evo 29 por cento e a bateria em 92 por cento com a hora">
+  <br>
+  <em>A tela de descanso com a barra de status: o pet, as quatro necessidades, a dica de evolução e o nível da bateria com a hora da leitura. A captura usa a interface em inglês.</em>
+</p>
+
 **Nenhuma rede é usada.** O Wi-Fi nunca é ligado, e suas imagens são apenas lidas, nunca modificadas.
 
 ## Recursos
@@ -16,7 +22,7 @@ O alvo principal é o **Kindle de 10ª geração (2019, tela de 6")**.
 - Intervalos de atualização predefinidos e um valor personalizado.
 - Interrompe os despertares agendados quando a bateria está baixa (padrão 20%).
 - Ação "Trocar imagem agora" para testes.
-- Barra de status opcional sobre a imagem, com o nível da bateria e, se você usa o plugin MyFriend.PET, o seu pet.
+- Barra de status opcional sobre a imagem, com o nível da bateria e, se você usa o plugin [MyFriend.PET](https://github.com/MarceloMachadoxD/myfriendpet.koplugin), o seu pet.
 - Menus em inglês (padrão) e português do Brasil.
 
 ## Instalação
@@ -58,7 +64,7 @@ Os despertares agendados são interrompidos quando a bateria está abaixo do ní
 
 ### Barra de status
 
-Uma barra é desenhada sobre a imagem, no rodapé ou no topo da tela. Ela não redimensiona a imagem. Mostra o nível da bateria e, se você ligar, o seu pet do plugin MyFriend.PET: o monstro, as quatro necessidades em barras (Fome, Humor, Energia, Banho) e um ! quando o pet precisa de cuidado.
+Uma barra é desenhada sobre a imagem, no rodapé ou no topo da tela. Ela não redimensiona a imagem. Mostra o nível da bateria e, se você ligar, o seu pet do plugin [MyFriend.PET](https://github.com/MarceloMachadoxD/myfriendpet.koplugin): o monstro, as quatro necessidades em barras (Fome, Humor, Energia, Banho) e um ! quando o pet precisa de cuidado.
 
 Opções em **Imagem aleatória > Barra de status**:
 
@@ -79,7 +85,7 @@ Quando o pet está para mudar, um texto curto aparece ao lado do desenho do pet,
 
 A opção de menu é **Dica de evolução** (en: Evolution hint), dentro de **Barra de status**, e vale na próxima vez que uma imagem for desenhada. O texto não muda a altura da barra. Ele tira largura das barras de necessidade apenas enquanto aparece. Quando as barras ficariam estreitas demais, a dica é a primeira coisa a sair, antes do desenho do pet e antes do próprio pet, e uma linha começando com RandomImage: strip: é escrita no log. Um valor de evolução ausente ou inválido vindo do MyFriend.PET remove apenas a dica.
 
-O pet exige apenas o MyFriend.PET instalado. O RandomImage só lê o status somente leitura que o MyFriend.PET publica na tabela pluginshare do KOReader (`pluginshare.myfriendpet`, contrato versão 1, função `getStatus()`). Usa `version`, `needs`, `pose`, `sleeping`, `needs_care`, `departed`, `evolution` e `sprite`, ignora qualquer outro campo e nunca altera o pet. O pet não precisa ser o papel de parede escolhido. Quando o status falta ou é inválido, quando o pet foi embora ou quando o desenho é inválido, a barra volta para a bateria (ou para uma carinha em texto, no caso do desenho) e escreve no log uma linha que começa com RandomImage: strip:. Nenhuma rede é usada.
+O pet exige apenas o [MyFriend.PET](https://github.com/MarceloMachadoxD/myfriendpet.koplugin) instalado. O RandomImage só lê o status somente leitura que o MyFriend.PET publica na tabela `pluginshare` do KOReader (`pluginshare.myfriendpet`, contrato versão 1, função `getStatus()`). Usa `version`, `needs`, `pose`, `sleeping`, `needs_care`, `departed`, `evolution` e `sprite`, ignora qualquer outro campo e nunca altera o pet. O pet não precisa ser o papel de parede escolhido. Quando o status falta ou é inválido, quando o pet foi embora ou quando o desenho é inválido, a barra volta para a bateria (ou para uma carinha em texto, no caso do desenho) e escreve no log uma linha que começa com RandomImage: strip:. Nenhuma rede é usada.
 
 ## Compatibilidade
 

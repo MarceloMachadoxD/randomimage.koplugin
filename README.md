@@ -6,6 +6,12 @@ RandomImage is a [KOReader](https://koreader.rocks) plugin for Kindle. While the
 
 The primary target is the **Kindle 10th generation (2019, 6" screen)**.
 
+<p align="center">
+  <img src="docs/images/sleep-strip.jpg" width="360" alt="A Kindle sleep screen with a random photo and, at the bottom, the status strip: the MyFriend.PET cat, its four needs as bars, the hint Evo 29 percent, and the battery at 92 percent with the time">
+  <br>
+  <em>The sleep screen with the status strip: the pet, its four needs, the evolution hint, and the battery level with the time of the reading.</em>
+</p>
+
 **No network is used.** Wi-Fi is never turned on, and your images are only read, never modified.
 
 ## Features
@@ -16,7 +22,7 @@ The primary target is the **Kindle 10th generation (2019, 6" screen)**.
 - Refresh interval presets and a custom value.
 - Stops scheduled wake-ups when the battery is low (default 20%).
 - "Change image now" action for testing.
-- Optional status strip over the image with the battery level and, if you use the MyFriend.PET plugin, your pet.
+- Optional status strip over the image with the battery level and, if you use the [MyFriend.PET](https://github.com/MarceloMachadoxD/myfriendpet.koplugin) plugin, your pet.
 - Menus in English (default) and Brazilian Portuguese.
 
 ## Installation
@@ -58,7 +64,7 @@ Scheduled wake-ups stop when the battery is below the configured level (default 
 
 ### Status strip
 
-A strip is drawn over the image, at the bottom or at the top of the screen. It does not resize the image. It shows the battery level and, when you turn it on, your MyFriend.PET pet: the monster, the four needs as bars (Food, Mood, Energy, Bath) and a ! when the pet needs care.
+A strip is drawn over the image, at the bottom or at the top of the screen. It does not resize the image. It shows the battery level and, when you turn it on, your [MyFriend.PET](https://github.com/MarceloMachadoxD/myfriendpet.koplugin) pet: the monster, the four needs as bars (Food, Mood, Energy, Bath) and a ! when the pet needs care.
 
 Options in **Random image > Status strip**:
 
@@ -79,7 +85,7 @@ When the pet is about to change, a short text appears next to the pet drawing, b
 
 The menu entry is **Evolution hint** (pt-BR: Dica de evolução), inside **Status strip**, and applies the next time an image is drawn. The text does not change the height of the strip. It takes width from the need bars only while it is shown. When the bars would get too narrow, the hint is the first thing dropped, before the pet drawing and before the pet itself, and a line starting with RandomImage: strip: is written to the log. A missing or invalid evolution value from MyFriend.PET only removes the hint.
 
-The pet needs MyFriend.PET installed and nothing else. RandomImage only reads the read-only status that MyFriend.PET publishes in KOReader's pluginshare table (`pluginshare.myfriendpet`, contract version 1, function `getStatus()`). It uses `version`, `needs`, `pose`, `sleeping`, `needs_care`, `departed`, `evolution` and `sprite`, ignores any other field, and never changes the pet. The pet does not need to be the selected wallpaper. When the status is missing or invalid, a departed pet, or a problem with the drawing, the strip falls back to the battery (or to a text face for a bad drawing) and writes a line starting with RandomImage: strip: to the log. No network is used.
+The pet needs [MyFriend.PET](https://github.com/MarceloMachadoxD/myfriendpet.koplugin) installed and nothing else. RandomImage only reads the read-only status that MyFriend.PET publishes in KOReader's `pluginshare` table (`pluginshare.myfriendpet`, contract version 1, function `getStatus()`). It uses `version`, `needs`, `pose`, `sleeping`, `needs_care`, `departed`, `evolution` and `sprite`, ignores any other field, and never changes the pet. The pet does not need to be the selected wallpaper. When the status is missing or invalid, a departed pet, or a problem with the drawing, the strip falls back to the battery (or to a text face for a bad drawing) and writes a line starting with RandomImage: strip: to the log. No network is used.
 
 ## Compatibility
 
