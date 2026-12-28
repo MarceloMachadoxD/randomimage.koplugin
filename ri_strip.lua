@@ -104,6 +104,33 @@ function Strip.batteryText(battery)
     return text
 end
 
+--- Text of the Evolution_Hint, or nil when nothing is to be shown
+--- (strip-evolution 1.1 to 1.7). The ready text is the word followed by "!".
+--- In "progress" mode, before it is ready, the text is the word, a space, the
+--- percent and "%". The text follows `ready`, not `progress`.
+---@param evolution { kind: "evolve"|"new_monster", ready: boolean, progress: integer }|nil
+---@param mode "off"|"ready"|"progress"|nil
+---@param words { evolve: string, new_monster: string }|nil  missing words mean no hint
+---@return string|nil
+function Strip.hintText(evolution, mode, words)
+    if not evolution or (mode ~= "ready" and mode ~= "progress") then
+        return nil
+    end
+    -- A caller that sets a mode but gives no words must not raise inside the
+    -- layout: the whole strip would then be lost, not only the hint.
+    if type(words) ~= "table" or type(words.evolve) ~= "string" or type(words.new_monster) ~= "string" then
+        return nil
+    end
+    local word = evolution.kind == "new_monster" and words.new_monster or words.evolve
+    if evolution.ready then
+        return word .. "!"
+    end
+    if mode == "progress" then
+        return word .. " " .. evolution.progress .. "%"
+    end
+    return nil
+end
+
 -- Builds the Pet_Cell for a strip of height `h` whose region (strip minus the
 -- border) starts at `region_y`. Returns the pet model, or nil plus the reason.
 local function buildPet(input, pet, rect, region_y, region_h, battery_w)
@@ -113,13 +140,32 @@ local function buildPet(input, pet, rect, region_y, region_h, battery_w)
         scale = Strip.spriteScale(rect.h, pet.sprite.w, pet.sprite.h, input.screen_w)
     end
     local reason = "no room for the bars"
-    -- Try the sprite first, then the Pose_Symbol (status-strip 4.9).
-    for _, use_sprite in ipairs({ true, false }) do
-        if use_sprite and scale >= 1 or not use_sprite then
+    local hint_text = Strip.hintText(pet.evolution, input.evolution_mode, input.words)
+    local hint_w = m.hint_w or 0
+    -- Attempt order (strip-evolution 3.4, 3.5): sprite with hint, sprite, then
+    -- Pose_Symbol with hint (only when no sprite is usable), Pose_Symbol.
+    local attempts = {}
+    if scale >= 1 then
+        if hint_text then attempts[#attempts + 1] = { true, true } end
+        attempts[#attempts + 1] = { true, false }
+        attempts[#attempts + 1] = { false, false }
+    else
+        if hint_text then attempts[#attempts + 1] = { false, true } end
+        attempts[#attempts + 1] = { false, false }
+    end
+    for _, attempt in ipairs(attempts) do
+        local use_sprite, use_hint = attempt[1], attempt[2]
+        do
             local left_w = use_sprite and scale * pet.sprite.w or m.symbol_w
             local left_end = P + left_w
             if pet.needs_care then
                 left_end = left_end + P + m.mark_w
+            end
+            local hint_x
+            if use_hint then
+                -- 8 px between the Care_Marker and the hint (strip-evolution 3.7).
+                hint_x = left_end + P + (pet.needs_care and P or 0)
+                left_end = hint_x + hint_w
             end
             local x0 = left_end + P
             local x1 = input.screen_w - P - (battery_w > 0 and (battery_w + P) or 0)
@@ -165,7 +211,16 @@ local function buildPet(input, pet, rect, region_y, region_h, battery_w)
                 if pet.needs_care then
                     model.care_rect = { x = P + left_w + P, y = mid - math.floor(m.text_h / 2), w = m.mark_w, h = m.text_h }
                 end
-                return model
+                local hint_reason
+                if use_hint then
+                    model.hint = {
+                        text = hint_text,
+                        rect = { x = hint_x, y = mid - math.floor(m.text_h / 2), w = hint_w, h = m.text_h },
+                    }
+                elseif hint_text then
+                    hint_reason = "no room for the evolution hint"
+                end
+                return model, nil, hint_reason
             end
         end
     end
@@ -198,9 +253,9 @@ function Strip.layout(input)
             pet_reason = "strip height is too small for the pet"
         else
             local rect, border, region_y, region_h = frame(full)
-            local pet, why = buildPet(input, input.pet, rect, region_y, region_h, battery_w)
+            local pet, why, hint_reason = buildPet(input, input.pet, rect, region_y, region_h, battery_w)
             if pet then
-                model = { rect = rect, border = border, pet = pet }
+                model = { rect = rect, border = border, pet = pet, hint_reason = hint_reason }
                 if battery then
                     model.battery_rect = {
                         x = input.screen_w - P - battery_w,

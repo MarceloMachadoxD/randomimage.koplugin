@@ -124,6 +124,7 @@ describe("ri_strip", function()
                 screen_w = input.screen_w, screen_h = input.screen_h, position = input.position,
                 height_percent = input.height_percent, battery = input.battery, pet = asleep,
                 metrics = input.metrics, labels = input.labels,
+                evolution_mode = input.evolution_mode, words = input.words,
             })
             assert.same(model, other)
         end)
@@ -218,6 +219,7 @@ describe("ri_strip", function()
                 add("sprite", model.pet.sprite)
                 add("symbol", model.pet.symbol_rect)
                 add("care", model.pet.care_rect)
+                add("hint", model.pet.hint and model.pet.hint.rect)
                 for _, bar in ipairs(model.pet.bars) do
                     add("label", bar.label_rect)
                     add("bar", bar.bar_rect)

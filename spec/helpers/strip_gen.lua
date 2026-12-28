@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Generators for the status-strip property tests.
 local Pet = require("ri_pet")
+local Strip = require("ri_strip")
 
 local M = {}
 
@@ -28,8 +29,23 @@ function M.pet(g)
         needs_care = g:bool(),
         sprite = g:bool() and M.sprite(g, g:bool()) or nil,
     }
-    return (Pet.normalize(status))
+    local pet = (Pet.normalize(status))
+    if pet and g:bool() then
+        pet.evolution = M.evolution(g)
+    end
+    return pet
 end
+
+--- A valid evolution, as ri_pet.normalize copies it.
+function M.evolution(g)
+    return {
+        kind = g:pick({ "evolve", "new_monster" }),
+        ready = g:bool(),
+        progress = g:int(0, 100),
+    }
+end
+
+M.WORDS = { evolve = "Evo", new_monster = "New" }
 
 M.LABELS = { fullness = "Food", happiness = "Mood", energy = "Energy", hygiene = "Bath" }
 
@@ -57,7 +73,13 @@ function M.input(g, overrides)
         },
         labels = M.LABELS,
     }
+    input.evolution_mode = g:pick({ "off", "ready", "progress" })
+    input.words = M.WORDS
     for k, v in pairs(overrides or {}) do input[k] = v end
+    if not (overrides and overrides.metrics) then
+        local text = input.pet and Strip.hintText(input.pet.evolution, input.evolution_mode, input.words)
+        input.metrics.hint_w = text and g:int(10, 120) or 0
+    end
     return input
 end
 
