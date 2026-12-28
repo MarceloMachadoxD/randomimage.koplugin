@@ -221,6 +221,105 @@ describe("ri_strip_widget", function()
         assert.matches("^RandomImage: strip: build failed", env.logs[1])
     end)
 
+    describe("evolution hint (strip-evolution)", function()
+        local function status(evolution)
+            return { version = 1, needs = VALID.needs, pose = "happy", evolution = evolution }
+        end
+
+        -- Builds with a pet carrying `evolution`; `seen.input` keeps the layout input.
+        local function withEvolution(evolution, mode, overrides)
+            local seen = {}
+            local spy = setmetatable({
+                layout = function(input)
+                    seen.input = input
+                    return Strip.layout(input)
+                end,
+            }, { __index = Strip })
+            local o = {
+                strip = spy,
+                pet_share = function()
+                    return { version = 1, getStatus = function() return status(evolution) end }
+                end,
+            }
+            for k, v in pairs(overrides or {}) do o[k] = v end
+            local env = make(o)
+            env.settings:setStripPet(true)
+            env.settings:setStripHeight(15)
+            if mode then env.settings:setStripEvolution(mode) end
+            env.seen = seen
+            return env
+        end
+
+        local READY = { kind = "evolve", ready = true, progress = 100 }
+        local BAD = { kind = "bogus", ready = true, progress = 100 }
+
+        it("logs nothing about evolution when it is nil", function()
+            local env = withEvolution(nil)
+            local widget = env.builder:build()
+            assert.is_nil(widget.model.pet.hint)
+            assert.equals(0, #env.logs)
+            assert.equals(0, env.seen.input.metrics.hint_w)
+        end)
+
+        it("logs one prefixed line for an invalid evolution and keeps the bars", function()
+            local env = withEvolution(BAD, "ready")
+            local widget = env.builder:build()
+            assert.equals(1, #env.logs)
+            assert.equals(1, env.logs[1]:find("RandomImage: strip: pet evolution rejected:", 1, true))
+            assert.equals(4, #widget.model.pet.bars)
+            assert.is_nil(widget.model.pet.hint)
+        end)
+
+        it("logs nothing for an invalid evolution when the mode is off", function()
+            local env = withEvolution(BAD, "off")
+            local widget = env.builder:build()
+            assert.equals(0, #env.logs)
+            assert.equals(4, #widget.model.pet.bars)
+        end)
+
+        it("measures hint_w as the width of the text shown", function()
+            local env = withEvolution(READY, "ready")
+            local widget = env.builder:build()
+            assert.equals("Evo!", widget.model.pet.hint.text)
+            assert.equals(8 * #"Evo!", env.seen.input.metrics.hint_w)
+            assert.equals(0, #env.logs)
+        end)
+
+        it("sets hint_w to 0 when no text is shown", function()
+            -- Not ready in ready mode, and ready in off mode.
+            local env = withEvolution({ kind = "evolve", ready = false, progress = 40 }, "ready")
+            assert.is_nil(env.builder:build().model.pet.hint)
+            assert.equals(0, env.seen.input.metrics.hint_w)
+            env = withEvolution(READY, "off")
+            assert.is_nil(env.builder:build().model.pet.hint)
+            assert.equals(0, env.seen.input.metrics.hint_w)
+        end)
+
+        it("measures the progress text in progress mode", function()
+            local env = withEvolution({ kind = "new_monster", ready = false, progress = 60 }, "progress")
+            local widget = env.builder:build()
+            assert.equals("New 60%", widget.model.pet.hint.text)
+            assert.equals(8 * #"New 60%", env.seen.input.metrics.hint_w)
+        end)
+
+        it("logs the dropped hint with the prefix and still draws the pet", function()
+            local env = withEvolution(READY, "ready", {
+                measure = {
+                    height = function() return 16 end,
+                    width = function(text) return text == "Evo!" and 2000 or 8 * #text end,
+                },
+            })
+            local widget = env.builder:build()
+            assert.is_table(widget.model.pet)
+            assert.is_nil(widget.model.pet.hint)
+            local found
+            for _, line in ipairs(env.logs) do
+                if line:find("RandomImage: strip: evolution hint dropped:", 1, true) == 1 then found = true end
+            end
+            assert.is_true(found)
+        end)
+    end)
+
     it("requires nothing network related in the new modules", function()
         for _, name in ipairs({ "ri_pet.lua", "ri_strip.lua", "ri_strip_widget.lua" }) do
             local f = assert(io.open(name, "rb"))

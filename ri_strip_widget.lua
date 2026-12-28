@@ -105,7 +105,7 @@ function Builder:_pet()
         self:_log("pet share not readable: " .. tostring(share))
         return nil
     end
-    local pet, reason, sprite_reason = d.pet.read(share)
+    local pet, reason, sprite_reason, evolution_reason = d.pet.read(share)
     if not pet then
         self:_log("pet not shown: " .. tostring(reason))
         return nil
@@ -113,12 +113,16 @@ function Builder:_pet()
     if sprite_reason then
         self:_log("pet drawing rejected: " .. tostring(sprite_reason))
     end
+    -- With the hint off the user asked not to hear about evolution at all.
+    if evolution_reason and d.settings:getStripEvolution() ~= "off" then
+        self:_log("pet evolution rejected: " .. tostring(evolution_reason))
+    end
     return pet
 end
 
 -- Measures every text the layout needs. Sizes depend on the font, so they come
 -- from the shell and the pure layout only sees numbers.
-function Builder:_metrics(battery, labels)
+function Builder:_metrics(battery, labels, hint_text)
     local d = self.deps
     local measure, strip, pet = d.measure, d.strip, d.pet
     local symbols = {}
@@ -129,6 +133,9 @@ function Builder:_metrics(battery, labels)
         battery_w = battery and measure.width(strip.batteryText(battery)) or 0,
         symbol_w = widest(measure, symbols),
         mark_w = measure.width("!"),
+        -- The layout reserves exactly the width of the text shown, so the
+        -- bars only shrink while a hint exists. Same font as the Care_Marker.
+        hint_w = hint_text and measure.width(hint_text) or 0,
     }
 end
 
@@ -145,6 +152,9 @@ function Builder:_build()
     local labels = {
         fullness = tr("Food"), happiness = tr("Mood"), energy = tr("Energy"), hygiene = tr("Bath"),
     }
+    local mode = st:getStripEvolution()
+    local words = { evolve = tr("Evo"), new_monster = tr("New") }
+    local hint_text = pet and d.strip.hintText(pet.evolution, mode, words) or nil
     local model, reason = d.strip.layout({
         screen_w = d.screen:getWidth(),
         screen_h = d.screen:getHeight(),
@@ -152,8 +162,10 @@ function Builder:_build()
         height_percent = st:getStripHeight(),
         battery = battery,
         pet = pet,
-        metrics = self:_metrics(battery, labels),
+        metrics = self:_metrics(battery, labels, hint_text),
         labels = labels,
+        evolution_mode = mode,
+        words = words,
     })
     if not model then
         if pet then self:_log("not drawn: " .. tostring(reason)) end
@@ -161,6 +173,9 @@ function Builder:_build()
     end
     if model.pet_reason then
         self:_log("pet not shown: " .. model.pet_reason)
+    end
+    if model.hint_reason then
+        self:_log("evolution hint dropped: " .. model.hint_reason)
     end
     return d.make_widget(model)
 end
@@ -234,6 +249,7 @@ function M.withKoreader(deps)
             for _, bar in ipairs(m.pet.bars) do text(bar.label, bar.label_rect) end
             if m.pet.symbol_rect then text(m.pet.pose_symbol, m.pet.symbol_rect) end
             if m.pet.care_rect then text("!", m.pet.care_rect, bold_face) end
+            if m.pet.hint then text(m.pet.hint.text, m.pet.hint.rect, bold_face) end
         end
     end
 
