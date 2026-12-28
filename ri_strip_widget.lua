@@ -76,7 +76,14 @@ function Builder:_battery()
         return nil
     end
     if type(b) ~= "table" then return nil end
-    local battery = { level = b.level, symbol = b.symbol }
+    -- A reading without a usable level or symbol must cost only the battery
+    -- cell, not the whole strip (the text concatenation would raise).
+    local level = b.level
+    if type(level) ~= "number" or level ~= level or level < 0 or level > 100 then
+        self:_log("battery level is not usable: " .. tostring(level))
+        return nil
+    end
+    local battery = { level = math.floor(level), symbol = type(b.symbol) == "string" and b.symbol or "" }
     if d.settings:getStripTime() and d.clock then
         local okc, time = pcall(d.clock)
         if okc and type(time) == "string" then
