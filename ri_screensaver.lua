@@ -31,6 +31,9 @@
 --   saver_widget    ScreenSaverWidget class
 --   blitbuffer      Blitbuffer module (COLOR_BLACK, COLOR_WHITE)
 --   scheduler       optional; refresh() is called before an image is shown
+--   strip           optional; object with build() -> widget|nil, reason (ri_strip_widget)
+--   overlap_group   OverlapGroup class, used only when strip is set
+--   geom            Geom class, used only when strip is set
 --   log             function(msg)
 -- }
 
@@ -58,6 +61,8 @@ local function defaultDeps(deps)
     if d.image_widget == nil then d.image_widget = require("ui/widget/imagewidget") end
     if d.saver_widget == nil then d.saver_widget = require("ui/widget/screensaverwidget") end
     if d.blitbuffer == nil then d.blitbuffer = require("ffi/blitbuffer") end
+    if d.strip and d.overlap_group == nil then d.overlap_group = require("ui/widget/overlapgroup") end
+    if d.strip and d.geom == nil then d.geom = require("ui/geometry") end
     if d.render_image == nil then
         local RenderImage = require("ui/renderimage")
         d.render_image = function(path)
@@ -226,6 +231,38 @@ function Saver:_pickWidget()
     return path, widget
 end
 
+-- Puts the status strip over the image. The strip is an overlay: the image keeps
+-- its size and position (status-strip 1.2). Any problem returns the image alone,
+-- so the strip can never cost the user the wallpaper (status-strip 6.10). The
+-- strip builder logs its own reasons, so a nil strip is not logged here.
+function Saver:_compose(image)
+    local d = self.deps
+    if not d.strip then
+        return image
+    end
+    local ok, strip = pcall(function() return d.strip:build() end)
+    if not ok then
+        self:_log("RandomImage: strip: build failed: " .. tostring(strip))
+        return image
+    end
+    if not strip then
+        return image
+    end
+    local composed, group = pcall(function()
+        return d.overlap_group:new{
+            dimen = d.geom:new{ x = 0, y = 0, w = d.screen:getWidth(), h = d.screen:getHeight() },
+            image,
+            strip,
+        }
+    end)
+    if not composed then
+        if strip.free then pcall(strip.free, strip) end
+        self:_log("RandomImage: strip: compose failed: " .. tostring(group))
+        return image
+    end
+    return group
+end
+
 -- Replaces the image of the widget already on screen, without closing it.
 -- Closing a ScreenSaverWidget resets rotation and screen_saver_mode.
 function Saver:_swapInPlace(ss, image)
@@ -284,6 +321,10 @@ function Saver:showRandom(ss, opts)
         self:_log("RandomImage: nothing to show (" .. tostring(widget) .. ")")
         return false
     end
+
+    -- The strip is rebuilt on every draw, swaps included, so the battery shows the
+    -- level at this wake-up (status-strip 1.6).
+    widget = self:_compose(widget)
 
     if self:_widgetOnScreen(ss) and self:_swapInPlace(ss, widget) then
         d.settings:setLastImage(path)
