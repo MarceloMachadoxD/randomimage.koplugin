@@ -312,7 +312,7 @@ A property is a statement that holds for every valid input. The properties below
 
 ### Property 7: Sprite scale and fit
 
-*For any* strip height, sprite size up to 64 by 64 and screen width, the scale is the largest integer `s` with `s * sprite.h <= strip_h - 8` and `s * sprite.w <= floor(screen_w * 25 / 100)`, or 0 when no integer of 1 or more qualifies. The sprite is drawn exactly when the scale is at least 1. When it is drawn, its rectangle lies inside the strip, is vertically centered, and starts at the left padding, and an icon that fits the sprite has its top and right edges on those of the sprite rectangle. When it is not drawn, the layout carries the Pose_Symbol.
+*For any* strip height, sprite size up to 64 by 64 and screen width, the scale is the largest integer `s` with `s * sprite.h <= strip_h - 8` and `s * sprite.w <= floor(screen_w * 25 / 100)`, or 0 when no integer of 1 or more qualifies. The sprite is drawn only when the scale is at least 1, and only when the bars still fit beside it (otherwise the Pose_Symbol is used). When it is drawn, its rectangle lies inside the strip, is vertically centered, and starts at the left padding, and an icon that fits the sprite has its top and right edges on those of the sprite rectangle. When it is not drawn, the layout carries the Pose_Symbol.
 
 **Validates: Requirements 5.1, 5.2, 5.4, 5.5, 5.7**
 
