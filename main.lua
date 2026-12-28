@@ -139,7 +139,16 @@ local function build()
             state = s.cycleState,
             pick = function() return CYCLE_MARKER end,
             show = function()
-                if not s.saver:showRandom() then
+                -- The charging timer (suspend=false) fires while the user may be
+                -- reading. Drawing then would put a modal sleep screen over the
+                -- book, so it only refreshes a RandomImage screen already shown.
+                -- The RTC cycle (suspend=true) always draws.
+                local shown, reason = s.saver:showRandom(nil, { only_if_shown = not suspend })
+                if not shown then
+                    if reason == "skipped" then
+                        info("timer cycle skipped: no RandomImage screen shown")
+                        return
+                    end
                     error("no image could be shown")
                 end
             end,

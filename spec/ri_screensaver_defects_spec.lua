@@ -1,17 +1,12 @@
 -- Copyright (C) 2026 Marcelo Machado
 -- SPDX-License-Identifier: AGPL-3.0-or-later
--- Exploration tests for the ri_screensaver defects (spec cycle-parity-fixes).
---
--- These tests describe the expected behavior after the fixes, so they FAIL on
--- the unfixed code. They are declared with `case`, which is `pending` in a
--- normal run (the suite stays green) and `it` when RI_EXPLORE=1:
---   RI_EXPLORE=1 busted spec/ri_screensaver_defects_spec.lua
+-- Tests for the ri_screensaver defects (spec cycle-parity-fixes). They failed
+-- on the unfixed code and now guard the fixes.
+
 local Gen = require("gen")
 local Fakes = require("saver_fakes")
 local RS = require("ri_screensaver")
 
-local explore = os.getenv("RI_EXPLORE") == "1"
-local case = explore and it or pending
 
 local IMAGES = { "/pics/a.png", "/pics/b.png", "/pics/c.jpg" }
 
@@ -22,7 +17,7 @@ end
 describe("Property 1: timer cycle never draws without an owned widget", function()
     -- Feature: cycle-parity-fixes, Property 1
     -- **Validates: Requirements 2.1**
-    case("only_if_shown skips when no owned widget is shown", function()
+    it("only_if_shown skips when no owned widget is shown", function()
         Gen.property("Feature: cycle-parity-fixes, Property 1", function(g)
             local env = newEnv(g)
             local saver = RS.new(env.deps)
@@ -63,7 +58,7 @@ describe("Property 1: timer cycle never draws without an owned widget", function
         end)
     end)
 
-    case("only_if_shown does not skip when an owned widget is shown", function()
+    it("only_if_shown does not skip when an owned widget is shown", function()
         Gen.property("Feature: cycle-parity-fixes, Property 1 (positive)", function(g)
             local env = newEnv(g)
             local saver = RS.new(env.deps)
@@ -93,7 +88,7 @@ describe("Property 4: failed decoding releases every decoded image", function()
     -- pickLoadable; the guard in the design is defense in depth. This test pins
     -- the reachable behavior: raises at generated positions never escape and
     -- never leak a buffer.
-    case("render_image raising at generated positions never raises out or leaks", function()
+    it("render_image raising at generated positions never raises out or leaks", function()
         Gen.property("Feature: cycle-parity-fixes, Property 4", function(g)
             local env = newEnv(g)
             local saver = RS.new(env.deps)

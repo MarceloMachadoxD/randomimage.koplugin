@@ -243,11 +243,23 @@ function Saver:_swapInPlace(ss, image)
     return true
 end
 
--- Shows a new random image. Returns true when an image is on screen.
+-- Shows a new random image. Returns true when an image is on screen, and
+-- false (with "skipped" as second value when skipped on purpose) otherwise.
 -- `ss` is the Screensaver table; it holds the widget in `screensaver_widget`.
-function Saver:showRandom(ss)
+-- `opts.only_if_shown`: draw only when a widget created by this plugin is on
+-- screen (used by the charging timer so it never covers a book).
+---@param ss table|nil
+---@param opts table|nil
+---@return boolean ok
+---@return string|nil reason
+function Saver:showRandom(ss, opts)
     local d = self.deps
     ss = ss or d.screensaver
+
+    if opts and opts.only_if_shown and not self:isOnScreen(ss) then
+        self:_log("RandomImage: skipped: no RandomImage screen is shown")
+        return false, "skipped"
+    end
 
     if d.scheduler and d.scheduler.refresh then
         local ok, err = pcall(d.scheduler.refresh, d.scheduler)
