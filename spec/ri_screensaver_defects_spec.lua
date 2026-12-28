@@ -164,7 +164,7 @@ end)
 describe("Property 5: foreign widgets are never touched", function()
     -- Feature: cycle-parity-fixes, Property 5
     -- **Validates: Requirements 2.5**
-    case("showRandom leaves a shown foreign widget and its content alone", function()
+    it("showRandom leaves a shown foreign widget and its content alone", function()
         Gen.property("Feature: cycle-parity-fixes, Property 5", function(g)
             local env = newEnv(g)
             local saver = RS.new(env.deps)

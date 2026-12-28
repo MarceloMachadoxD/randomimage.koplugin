@@ -8,6 +8,10 @@
 -- https://github.com/loeffner/WeatherLockscreen). Only the idea is reused. This
 -- code is written independently.
 --
+-- Ownership: KOReader sets Screensaver.screensaver_widget for every wallpaper
+-- type, so the field alone does not mean the widget is ours. Widgets created
+-- here carry `randomimage_owned = true`, and only those are swapped in place.
+--
 -- Shell module. KOReader modules are required lazily (see defaultDeps), and
 -- every dependency can be injected through `deps`, so tests can drive it
 -- without KOReader.
@@ -152,8 +156,10 @@ function Saver:_buildImage(bb)
     return d.image_widget:new(opts)
 end
 
--- True when a screensaver widget of the screensaver table is on screen.
-function Saver:_widgetOnScreen(ss)
+-- True when `ss.screensaver_widget` is set and shown, whoever created it.
+-- KOReader fills this field for every wallpaper type (cover, message, other
+-- plugins), so being set says nothing about who owns the widget.
+function Saver:_anyWidgetShown(ss)
     local w = ss.screensaver_widget
     if w == nil then return false end
     local ui = self.deps.ui_manager
@@ -161,6 +167,23 @@ function Saver:_widgetOnScreen(ss)
         return ui:isWidgetShown(w) and true or false
     end
     return true
+end
+
+-- True only when the widget on screen was created by this plugin
+-- (randomimage_owned) and is still shown. `ss` defaults to the wrapped
+-- Screensaver table.
+---@param ss table|nil
+---@return boolean
+function Saver:isOnScreen(ss)
+    ss = ss or self.deps.screensaver
+    local w = ss.screensaver_widget
+    if w == nil or not w.randomimage_owned then return false end
+    return self:_anyWidgetShown(ss)
+end
+
+-- Same rule as isOnScreen, so the in-place swap never touches foreign widgets.
+function Saver:_widgetOnScreen(ss)
+    return self:isOnScreen(ss)
 end
 
 -- Decoding is the expensive step on a Kindle (limited RAM), so only the chosen
@@ -231,6 +254,15 @@ function Saver:showRandom(ss)
         if not ok then self:_log("RandomImage: scheduler refresh failed: " .. tostring(err)) end
     end
 
+    -- A foreign widget (not created by us) is on screen. Swapping its content
+    -- would corrupt it, and building a second widget would orphan it in the UI
+    -- stack, so leave everything alone and let the caller fall back.
+    local current = ss.screensaver_widget
+    if current ~= nil and not current.randomimage_owned and self:_anyWidgetShown(ss) then
+        self:_log("RandomImage: foreign screensaver widget on screen, not drawing")
+        return false
+    end
+
     local ok, path, widget = pcall(function() return self:_pickWidget() end)
     if not ok then
         self:_log("RandomImage: picking failed: " .. tostring(path))
@@ -260,6 +292,7 @@ function Saver:showRandom(ss)
         }
         sw.modal = true
         sw.dithered = true
+        sw.randomimage_owned = true -- lets later swaps tell our widget from others
         ss.screensaver_widget = sw
         d.ui_manager:show(sw, "full")
     end)
