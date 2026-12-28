@@ -11,7 +11,7 @@
 -- the battery alone, and build() returns nil plus a reason when no strip can be
 -- drawn. Every log line starts with "RandomImage: strip:" (status-strip 6.13).
 --
--- KOReader notes (taken from MyFriend.PET, which paints the same way; not yet
+-- KOReader notes (taken from MyFriendPet, which paints the same way; not yet
 -- confirmed on the emulator, see spec status-strip task 0):
 --   * the painter fills rectangles with Blitbuffer:paintRect(x, y, w, h, color);
 --   * gray tones are built with Blitbuffer.Color8(value) (koreader-base has no

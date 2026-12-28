@@ -8,7 +8,7 @@ randomimage.koplugin/
   main.lua               plugin class, lifecycle events (onSuspend, onResume, onCharging, onNotCharging, onCloseWidget)
   ri_settings.lua        typed access to settings
   ri_core.lua            pure logic: list, pick, validate, decide
-  ri_pet.lua             pure validator of the MyFriend.PET status (pluginshare contract v1)
+  ri_pet.lua             pure validator of the MyFriendPet status (pluginshare contract v1)
   ri_strip.lua           pure layout model of the status strip
   ri_strip_widget.lua    status strip builder and painter (shell)
   ri_cycle.lua           pure wake-cycle sequence with injected dependencies

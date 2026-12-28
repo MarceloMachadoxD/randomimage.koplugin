@@ -1,6 +1,6 @@
 -- Copyright (C) 2026 Marcelo Machado
 -- SPDX-License-Identifier: AGPL-3.0-or-later
--- Validates the pet status that MyFriend.PET publishes in KOReader's
+-- Validates the pet status that MyFriendPet publishes in KOReader's
 -- pluginshare table (pluginshare.myfriendpet, contract version 1).
 -- Pure module: does not require KOReader. The share is injected.
 --
@@ -162,7 +162,7 @@ end
 ---@return string|nil evolution_reason  passed through from normalize
 function Pet.read(share)
     if type(share) ~= "table" then
-        return nil, "MyFriend.PET share is not available"
+        return nil, "MyFriendPet share is not available"
     end
     local okv, version = pcall(function() return share.version end)
     if not okv or version ~= Pet.SUPPORTED_VERSION then

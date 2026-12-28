@@ -138,7 +138,7 @@ local function build()
                     symbol = pd:getBatterySymbol(pd:isCharged(), pd:isCharging(), level),
                 }
             end,
-            -- MyFriend.PET publishes its read-only status here (contract version 1).
+            -- MyFriendPet publishes its read-only status here (contract version 1).
             pet_share = function() return require("pluginshare").myfriendpet end,
             clock = function() return os.date("%H:%M") end,
             screen = Device.screen,

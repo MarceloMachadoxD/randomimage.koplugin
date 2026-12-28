@@ -187,17 +187,17 @@ change, because a change applies at the next draw.
 2. **Time of reading.** Turn on **Show time of reading**. Expected: the clock
    time follows the percent.
 3. **Pet with a normal monster.** Turn on **Show pet in the strip** with
-   MyFriend.PET installed and a pet that has a drawing. Expected: the monster at
+   MyFriendPet installed and a pet that has a drawing. Expected: the monster at
    the left, four bars (Food, Mood, Energy, Bath) in two rows, the battery at
-   the right. Compare the bars with the values in MyFriend.PET.
+   the right. Compare the bars with the values in MyFriendPet.
 4. **Pet without a drawing.** Use a monster that only has a PNG. Expected: a
    text face (`:)`, `:(`, `z` or `:|`) in place of the drawing.
-5. **Pet needing care.** Let a need fall low until MyFriend.PET reports that
+5. **Pet needing care.** Let a need fall low until MyFriendPet reports that
    the pet needs care. Expected: a `!` next to the monster.
 6. **Departed pet (Care Mode).** Expected: battery only and the log line
    `RandomImage: strip: pet not shown: the pet has departed`.
-7. **MyFriend.PET missing or disabled.** Expected: battery only and a log line
-   `pet not shown: MyFriend.PET share is not available`. The sleep cycle is not
+7. **MyFriendPet missing or disabled.** Expected: battery only and a log line
+   `pet not shown: MyFriendPet share is not available`. The sleep cycle is not
    affected.
 8. **Position.** Switch between **Top** and **Bottom**. Expected: the strip sits
    at that edge with a black line on the side facing the image.
@@ -231,7 +231,7 @@ lines.
 2. **Pet in progress, Only when ready.** Use a pet that is not ready to evolve.
    Expected: no hint, and the bars use the full width beside the drawing.
 3. **Pet in progress, With progress.** Expected: `Evo 60%` (the number is the
-   progress reported by MyFriend.PET) beside the drawing, with no `!`.
+   progress reported by MyFriendPet) beside the drawing, with no `!`.
 4. **Pet ready to evolve.** Use a pet that is ready, in both **Only when
    ready** and **With progress**. Expected: `Evo!` in both modes.
 5. **Pet in the last form.** Use a pet that can get a new monster. Expected:
@@ -263,7 +263,7 @@ lines.
     Expected: the hint is dropped, the drawing stays, the bars keep at least
     20 px, and the log shows
     `RandomImage: strip: evolution hint dropped: no room for the evolution hint`.
-14. **Invalid evolution data.** If you can, make MyFriend.PET report a broken
+14. **Invalid evolution data.** If you can, make MyFriendPet report a broken
     `evolution` (for example `progress` of 150). Expected: no hint, the rest of
     the pet drawn, and the log line `RandomImage: strip: pet evolution rejected: ...`
     (not written in **Off**).
