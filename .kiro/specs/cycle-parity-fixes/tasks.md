@@ -87,7 +87,7 @@ Fix the three defects found by the MyFriend.PET audit in `ri_screensaver.lua` an
     - Why the alarm callback never schedules: `WakeupMgr:wakeupAction` runs the callback and then `removeTask(1)`, and `schedule()` calls `cancel()` first
     - Why a later `toggleSuspend` keeps the widget: `Kindle:intoScreenSaver` skips `show` when `screen_saver_mode` is true
     - Commit: `docs: explain the polling and the alarm callback`
-  - [-] 5.2 Write `docs/manual-tests.md` (English) with the ordered `crash.log` lines of a cycle
+  - [x] 5.2 Write `docs/manual-tests.md` (English) with the ordered `crash.log` lines of a cycle
     - What it means when each line is the last one
     - Lines for the user wake-up, the charging timer and the skipped timer cycle
     - Link both docs from `README.md`
