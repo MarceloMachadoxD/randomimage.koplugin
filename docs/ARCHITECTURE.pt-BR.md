@@ -88,6 +88,10 @@ Cada passo do ciclo roda dentro de `pcall`. Se algo falhar, o erro é
 registrado e o ciclo continua até o `suspend`. Isso evita que o Kindle fique
 acordado até descarregar a bateria.
 
+Para entender por que o ciclo espera `Device.screen_saver_mode` ficar falso
+e por que o callback do alarme nunca agenda o próximo, veja
+[wake-cycle.md](wake-cycle.md) (em inglês).
+
 ### Enquanto carrega
 
 O Kindle não entra em suspensão profunda ligado ao carregador, então o RTC
