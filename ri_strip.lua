@@ -92,7 +92,11 @@ function Strip.paintCommands(sprite, scale, x, y)
     return out
 end
 
-local function batteryText(battery)
+--- Text of the Battery_Cell: symbol, whole percent and, when given, the time
+--- of the reading (status-strip 1.3, 1.9).
+---@param battery { level: integer, symbol: string, time: string|nil }
+---@return string
+function Strip.batteryText(battery)
     local text = battery.symbol .. " " .. battery.level .. "%"
     if battery.time then
         text = text .. " " .. battery.time
@@ -148,10 +152,12 @@ local function buildPet(input, pet, rect, region_y, region_h, battery_w)
                 if use_sprite then
                     local sw, sh = scale * pet.sprite.w, scale * pet.sprite.h
                     model.sprite = { scale = scale, x = P, y = region_y + math.floor((region_h - sh) / 2), w = sw, h = sh }
+                    model.sprite.commands = Strip.paintCommands(pet.sprite, scale, model.sprite.x, model.sprite.y)
                     local icon = pet.sprite.icon
                     if icon then
                         local iw, ih = icon.w * scale, icon.h * scale
                         model.icon = { scale = scale, x = P + sw - iw, y = model.sprite.y, w = iw, h = ih }
+                        model.icon.commands = Strip.paintCommands(icon, scale, model.icon.x, model.icon.y)
                     end
                 else
                     model.symbol_rect = { x = P, y = mid - math.floor(m.text_h / 2), w = m.symbol_w, h = m.text_h }
@@ -227,7 +233,7 @@ function Strip.layout(input)
         }
     end
     if battery then
-        model.battery_text = batteryText(battery)
+        model.battery_text = Strip.batteryText(battery)
     end
     model.pet_reason = pet_reason
     return model
