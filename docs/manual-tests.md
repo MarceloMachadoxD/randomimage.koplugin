@@ -217,3 +217,56 @@ change, because a change applies at the next draw.
 14. **Wake cycle.** With the strip and the pet on, run the checklist in section
     5. Expected: the cycle ends with `suspending after the wake cycle` and the
     Kindle sleeps as before.
+## 7. Evolution hint
+
+The hint is a short text in the Pet_Cell, to the right of the drawing and of
+the care `!`. Open **Tools > Random image > Status strip > Evolution hint** for
+the three modes: **Off**, **Only when ready** (default) and **With progress**.
+The pet and the strip must be on. Lock and wake the Kindle (or use **Change
+image now**) after each change. Use `grep "RandomImage: strip"` for the log
+lines.
+
+1. **Off.** Pick **Off** with a pet that is ready to evolve. Expected: no hint,
+   the strip looks as in section 6, and nothing about the evolution is logged.
+2. **Pet in progress, Only when ready.** Use a pet that is not ready to evolve.
+   Expected: no hint, and the bars use the full width beside the drawing.
+3. **Pet in progress, With progress.** Expected: `Evo 60%` (the number is the
+   progress reported by MyFriend.PET) beside the drawing, with no `!`.
+4. **Pet ready to evolve.** Use a pet that is ready, in both **Only when
+   ready** and **With progress**. Expected: `Evo!` in both modes.
+5. **Pet in the last form.** Use a pet that can get a new monster. Expected:
+   `New!` in both modes. In **With progress** before it is ready, expected:
+   `New 60%`.
+6. **Pet needing care and ready to evolve.** Expected: the care `!` and `Evo!`
+   are both shown, with a visible gap of 8 px between them, so they do not read
+   as one message such as `!Evo!`.
+7. **Progress 100 but not ready.** Use Care Mode with a family that has no form
+   for poor care. In **With progress** expected: `Evo 100%` and it does not
+   touch the bars. In **Only when ready** expected: no hint.
+8. **No evolution data.** Use a monster without evolution data (not loaded, or
+   departed). Expected: no hint and no log line about the evolution.
+9. **Hint fits.** In every case above, the text fits beside the drawing and the
+   care `!` with the font in use, is not cut, and does not overlap the drawing,
+   the labels or the bars.
+10. **Bars when the hint disappears.** Take a pet from ready to not ready (or
+    switch from **With progress** to **Only when ready**) and redraw. Expected:
+    the bars widen to the layout of section 6 and look normal, with the same
+    height and rows.
+11. **Translations.** Switch KOReader to Portuguese. Expected: the menu entries
+    (Dica de evolução, Desligada, Só quando pronto, Com progresso) are
+    translated, the hint reads `Evo!` or `Evo 60%` for an evolution and `Novo!`
+    or `Novo 60%` for a new monster, and the text does not overlap the bars.
+12. **Orientation.** Rotate KOReader to landscape and lock. Expected: the strip
+    spans the new width, the hint sits beside the drawing and nothing overlaps.
+13. **Narrow case.** Use a small width (portrait with the largest strip height
+    and a long hint such as `Evo 100%`, or a narrow window in the emulator).
+    Expected: the hint is dropped, the drawing stays, the bars keep at least
+    20 px, and the log shows
+    `RandomImage: strip: evolution hint dropped: no room for the evolution hint`.
+14. **Invalid evolution data.** If you can, make MyFriend.PET report a broken
+    `evolution` (for example `progress` of 150). Expected: no hint, the rest of
+    the pet drawn, and the log line `RandomImage: strip: pet evolution rejected: ...`
+    (not written in **Off**).
+15. **Wake cycle.** With the hint on, run the checklist in section 5.
+    Expected: the cycle ends with `suspending after the wake cycle` and the
+    Kindle sleeps as before.

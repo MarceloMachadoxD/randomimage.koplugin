@@ -67,6 +67,17 @@ Options in **Random image > Status strip**:
 - **Show time of reading**: adds the clock time of the battery reading. The strip is drawn at each wake-up, so the level is the one at that moment. Off by default.
 - **Strip position**: **Top** or **Bottom** (default).
 - **Strip height (%)**: 5 to 15 percent of the screen height (default 9, about 72 px on a 600x800 screen). With only the battery, the strip is half as tall. If the height is too small for the pet, only the battery is shown.
+- **Evolution hint**: how much the strip says about the pet changing. **Off**, **Only when ready** (default) or **With progress**. See below.
+
+#### Evolution hint
+
+When the pet is about to change, a short text appears next to the pet drawing, beside the ! mark. The word is **Evo** when the monster has a next form to evolve into, and **New** when it is in the last form of its family and a new monster is coming. In Portuguese the words are **Evo** and **Novo**.
+
+- **Off** (pt-BR: Desligada): no text.
+- **Only when ready** (pt-BR: Só quando pronto, default): the text appears only when the change is ready, as the word followed by an exclamation mark: **Evo!** or **New!**. It means you can open the pet and let the change happen.
+- **With progress** (pt-BR: Com progresso): the same **Evo!** or **New!** when ready, and before that the word with the progress in percent, for example **Evo 60%**.
+
+The menu entry is **Evolution hint** (pt-BR: Dica de evolução), inside **Status strip**, and applies the next time an image is drawn. The text does not change the height of the strip. It takes width from the need bars only while it is shown. When the bars would get too narrow, the hint is the first thing dropped, before the pet drawing and before the pet itself, and a line starting with RandomImage: strip: is written to the log. A missing or invalid evolution value from MyFriend.PET only removes the hint.
 
 The pet needs MyFriend.PET installed and nothing else. RandomImage only reads the read-only status that MyFriend.PET publishes in KOReader's pluginshare table (pluginshare.myfriendpet, contract version 1, function getStatus()). It uses ersion, 
 eeds, pose, sleeping, 

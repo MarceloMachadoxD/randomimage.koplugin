@@ -67,6 +67,17 @@ Opções em **Imagem aleatória > Barra de status**:
 - **Mostrar hora da leitura**: acrescenta a hora em que a bateria foi lida. A barra é desenhada a cada despertar, então o nível é o daquele momento. Desligada por padrão.
 - **Posição da barra**: **Topo** ou **Rodapé** (padrão).
 - **Altura da barra (%)**: de 5 a 15 por cento da altura da tela (padrão 9, cerca de 72 px em uma tela de 600x800). Só com a bateria, a barra tem metade da altura. Se a altura for pequena demais para o pet, só a bateria aparece.
+- **Dica de evolução**: quanto a barra diz sobre a mudança do pet. **Desligada**, **Só quando pronto** (padrão) ou **Com progresso**. Veja abaixo.
+
+#### Dica de evolução
+
+Quando o pet está para mudar, um texto curto aparece ao lado do desenho do pet, junto do !. A palavra é **Evo** quando o monstro tem uma próxima forma para evoluir, e **Novo** quando ele está na última forma da família e um novo monstro está chegando. Em inglês as palavras são **Evo** e **New**.
+
+- **Desligada** (en: Off): nenhum texto.
+- **Só quando pronto** (en: Only when ready, padrão): o texto aparece só quando a mudança está pronta, como a palavra seguida de exclamação: **Evo!** ou **Novo!**. Significa que você pode abrir o pet e deixar a mudança acontecer.
+- **Com progresso** (en: With progress): o mesmo **Evo!** ou **Novo!** quando está pronto e, antes disso, a palavra com o progresso em porcentagem, por exemplo **Evo 60%**.
+
+A opção de menu é **Dica de evolução** (en: Evolution hint), dentro de **Barra de status**, e vale na próxima vez que uma imagem for desenhada. O texto não muda a altura da barra. Ele tira largura das barras de necessidade apenas enquanto aparece. Quando as barras ficariam estreitas demais, a dica é a primeira coisa a sair, antes do desenho do pet e antes do próprio pet, e uma linha começando com RandomImage: strip: é escrita no log. Um valor de evolução ausente ou inválido vindo do MyFriend.PET remove apenas a dica.
 
 O pet exige apenas o MyFriend.PET instalado. O RandomImage só lê o status somente leitura que o MyFriend.PET publica na tabela pluginshare do KOReader (pluginshare.myfriendpet, contrato versão 1, função getStatus()). Usa ersion, 
 eeds, pose, sleeping, 
