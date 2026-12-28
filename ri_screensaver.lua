@@ -246,16 +246,30 @@ function Saver:showRandom(ss)
         return true
     end
 
-    d.device.screen_saver_mode = true
-    local sw = d.saver_widget:new{
-        widget = widget,
-        background = self:_background(),
-        covers_fullscreen = true,
-    }
-    sw.modal = true
-    sw.dithered = true
-    ss.screensaver_widget = sw
-    d.ui_manager:show(sw, "full")
+    -- Building or showing the widget can raise (for example low memory). Without
+    -- the pcall the decoded image would leak, screen_saver_mode would stay true
+    -- and the error would escape Screensaver.show.
+    local prev_mode = d.device.screen_saver_mode
+    local prev_widget = ss.screensaver_widget
+    local built, err = pcall(function()
+        d.device.screen_saver_mode = true
+        local sw = d.saver_widget:new{
+            widget = widget,
+            background = self:_background(),
+            covers_fullscreen = true,
+        }
+        sw.modal = true
+        sw.dithered = true
+        ss.screensaver_widget = sw
+        d.ui_manager:show(sw, "full")
+    end)
+    if not built then
+        if widget and widget.free then pcall(widget.free, widget) end
+        d.device.screen_saver_mode = prev_mode
+        ss.screensaver_widget = prev_widget
+        self:_log("RandomImage: showing the image failed: " .. tostring(err))
+        return false
+    end
     d.settings:setLastImage(path)
     return true
 end

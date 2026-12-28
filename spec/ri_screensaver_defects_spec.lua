@@ -129,7 +129,7 @@ end)
 describe("Property 3: failed widget build releases everything", function()
     -- Feature: cycle-parity-fixes, Property 3
     -- **Validates: Requirements 2.3**
-    case("saver_widget:new or ui_manager:show raising frees the image and restores state", function()
+    it("saver_widget:new or ui_manager:show raising frees the image and restores state", function()
         Gen.property("Feature: cycle-parity-fixes, Property 3", function(g)
             local env = newEnv(g)
             local saver = RS.new(env.deps)
