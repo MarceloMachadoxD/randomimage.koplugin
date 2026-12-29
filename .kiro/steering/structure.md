@@ -4,7 +4,7 @@
 
 ```
 randomimage.koplugin/
-  _meta.lua              name, fullname, description, version (translated)
+  _meta.lua              fullname, description, version (translated)
   main.lua               plugin class, lifecycle events (onSuspend, onResume, onCharging, onNotCharging, onCloseWidget)
   ri_settings.lua        typed access to settings
   ri_core.lua            pure logic: list, pick, validate, decide

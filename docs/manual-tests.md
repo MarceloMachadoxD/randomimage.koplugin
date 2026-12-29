@@ -270,3 +270,43 @@ lines.
 15. **Wake cycle.** With the hint on, run the checklist in section 5.
     Expected: the cycle ends with `suspending after the wake cycle` and the
     Kindle sleeps as before.
+
+## 8. Wallpaper menu patch and Tools placement
+
+These checks cover the menu patch that stays installed for every menu load,
+the position of the Tools entry, and the `_meta.lua` cleanup. Run them on the
+emulator first, then on the Kindle.
+
+1. **Wallpaper item in a book.** Open a book and go to Settings > Screen >
+   Sleep screen > Wallpaper. Expected: "Random image from folder (timed)" is
+   in the list. Close the menu.
+2. **Wallpaper item in the library.** Close the book to return to the file
+   manager and open the same Wallpaper submenu. Expected: the item is present
+   again, once. Repeat the book and library round trip a second time to
+   confirm the item does not disappear or appear twice.
+3. **Tools position in the reader.** Open the Tools menu inside a book.
+   Expected: "Random image" sits before the divider that precedes "More
+   tools", not after "More tools".
+4. **Tools position in the file manager.** Open the Tools menu in the
+   library. Expected: the same position as in the reader.
+5. **No deprecation warning.** Search the log:
+   ```
+   grep "is deprecated" /mnt/us/koreader/crash.log
+   ```
+   Expected: no line like `randomimage name in _meta.lua, is deprecated`.
+   On the emulator, check the console output or `crash.log` in the emulator
+   data directory after a fresh start.
+6. **Wallpaper item position.** Open Settings > Screen > Sleep screen >
+   Wallpaper. Expected: "Random image from folder (timed)" sits right below
+   the last radio option (for example "Leave screen as-is", or the MyFriendPet
+   option when that plugin is installed), on the same page as the other
+   wallpaper choices, with the divider under it and "Custom cover images"
+   below the divider. It must not be on page 2.
+7. **Init before the first menu build (emulator).** Start the emulator with a
+   fresh process, open the Tools menu for the first time and look at the
+   position of "Random image". Expected: it is already before the divider
+   that precedes "More tools" on this first open. If it is at the end of the
+   menu on the first open and correct only after reopening a book or the
+   library, `init` ran after the first menu build. Report this as a defect,
+   because the order table is edited inside `init`. The entry then stays at
+   the end through the `sorting_hint` fallback.

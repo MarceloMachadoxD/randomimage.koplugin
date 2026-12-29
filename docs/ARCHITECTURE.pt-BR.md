@@ -29,7 +29,7 @@ construtor. Nos testes, você passa um fake no lugar.
 
 | Arquivo | Papel |
 |---|---|
-| `_meta.lua` | Metadados do plugin (nome, descrição, versão), como um `application.yml`. |
+| `_meta.lua` | Metadados do plugin (nome completo, descrição, versão), como um `application.yml`. |
 | `main.lua` | Ponto de entrada. Monta os objetos (a "composition root", como a classe `@SpringBootApplication`) e recebe os eventos do KOReader. |
 | `ri_settings.lua` | Lê e grava as configurações com tipos e valores padrão. Funciona como um repositório. |
 | `ri_core.lua` | Lógica pura: listar imagens, sortear, validar intervalo e decidir se deve agendar. |
@@ -108,8 +108,22 @@ embrulha funções existentes (o mesmo que um proxy/AOP em Spring):
   `screensaver_type == "randomimage"`. Se for, o plugin assume. Se não, chama
   a função original sem alterar nada (`Saver:install`).
 - O menu Papel de parede é montado por `dofile("screensaver_menu.lua")`.
-  `Menu:patchWallpaperMenu` troca `dofile` uma vez, insere o item novo no
-  resultado e restaura a função original.
+  `Menu:patchWallpaperMenu` troca `dofile` uma única vez (protegido por
+  `self.dofile_original`) e o embrulho **permanece instalado**, porque o
+  KOReader recarrega `screensaver_menu.lua` a cada novo menu do leitor ou do
+  gerenciador de arquivos. O embrulho devolve todos os valores da função
+  original, e a inserção é idempotente (o item tem `randomimage_item = true`,
+  então uma lista que já o contém não recebe um segundo). O item entra logo
+  depois do último item de rádio do trecho inicial da lista (depois do item de
+  outro plugin, como o MyFriendPet, se ele já estiver lá), e o `separator`
+  passa do antigo último item de rádio para o nosso, para o divisor ficar
+  embaixo do grupo todo. Sem trecho inicial de rádios, o item vai ao fim.
+  Antes ele ia sempre ao fim e caía na página 2, depois de "Custom cover
+  images".
+- O menu Ferramentas é ordenado por `Menu.insertInOrder`, que coloca o id
+  na lista `tools` de `reader_menu_order` e `filemanager_menu_order`, no lugar
+  do divisor que vem antes de `"more_tools"`. Se o layout for inesperado, nada
+  muda e vale o `sorting_hint = "tools"`, que deixa o item no fim do menu.
 
 ## Guia rápido de Lua para quem vem de Java/Kotlin
 

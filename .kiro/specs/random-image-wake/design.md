@@ -76,7 +76,7 @@ sequenceDiagram
 
 ```
 randomimage.koplugin/
-  _meta.lua              name, fullname, description, version (translated)
+  _meta.lua              fullname, description, version (translated)
   main.lua               plugin class, lifecycle events (onSuspend, onResume, onCharging, onNotCharging, onCloseWidget)
   ri_settings.lua        typed access to settings
   ri_core.lua            pure logic (see below)
@@ -162,7 +162,7 @@ The wallpaper choice itself is the existing KOReader key `screensaver_type` with
 
 ### ri_menu.lua (shell)
 
-- **Wallpaper item:** same technique as WeatherLockscreen. `dofile` is wrapped once; when the path ends with `screensaver_menu.lua`, a radio item "Random image from folder (timed)" is inserted into the Wallpaper submenu, with `checked_func` comparing `screensaver_type` to `randomimage`. The original `dofile` is restored right after.
+- **Wallpaper item:** same technique as WeatherLockscreen. `dofile` is wrapped once and the wrapper stays installed, because KOReader reloads `screensaver_menu.lua` for each new menu. Each time the path ends with `screensaver_menu.lua`, a radio item "Random image from folder (timed)" is inserted into the Wallpaper submenu (idempotent), with `checked_func` comparing `screensaver_type` to `randomimage`. See the `menu-patch-persist` spec.
 - **Tools menu, entry "Random image":**
   - Image folder (path chooser) and "Include subfolders" check item.
   - Refresh interval: radio items "1 hour", "3 hours", "6 hours", "12 hours (recommended, saves battery)", "24 hours (recommended, saves battery)", and "Custom (minutes)...".

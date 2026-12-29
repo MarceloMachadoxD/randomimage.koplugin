@@ -23,7 +23,7 @@ The plugin is written in Lua for KOReader. Documentation and steering files come
 
 - [x] 2. Plugin skeleton and settings
   - [x] 2.1 Create the plugin skeleton
-    - Add `_meta.lua` (name `randomimage`, translated full name and description, version), `LICENSE` (AGPL-3.0), and a minimal `main.lua` that loads without errors
+    - Add `_meta.lua` (translated full name and description, version), `LICENSE` (AGPL-3.0), and a minimal `main.lua` that loads without errors
     - Create `spec/` with a busted configuration and the seeded generator helper
     - _Requirements: 9.1_
   - [x] 2.2 Implement `ri_settings.lua`
@@ -99,7 +99,7 @@ The plugin is written in Lua for KOReader. Documentation and steering files come
     - Fall back to the original screensaver when no folder, no images, or all images fail
     - _Requirements: 5.3, 5.6, 5.7, 10.4, 10.7, 10.8_
   - [x] 7.2 Implement `ri_menu.lua`
-    - Wallpaper_Menu radio item via the one-time `dofile` wrap, with `checked_func` and the "choose a folder first" message
+    - Wallpaper_Menu radio item via the permanent `dofile` wrap (installed once, injects on every load), with `checked_func` and the "choose a folder first" message
     - Tools menu: folder chooser, include subfolders, interval presets with 12 h and 24 h marked recommended and 12 h preselected, custom minutes with short-interval warning, enable toggle, battery threshold, "Change image now"
     - Every setting change calls `scheduler.refresh()`
     - _Requirements: 1.1, 1.2, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 7.1, 8.1, 8.2, 8.3, 10.1, 10.2, 10.3, 10.5, 10.6, 10.8_
@@ -107,7 +107,7 @@ The plugin is written in Lua for KOReader. Documentation and steering files come
     - Register menus, patch the screensaver, handle `onSuspend`, `onResume` (run the wake cycle when `cycle_pending`), `onCharging`, `onNotCharging`, `onCloseWidget` (remove tasks), and catch and log errors so KOReader keeps running
     - _Requirements: 4.2, 6.1, 6.3, 6.4, 7.4, 9.5, 10.5_
   - [ ]* 7.4 Write example tests for the shell
-    - Wallpaper item inserted once, `checked_func` matches `screensaver_type`, selecting sets `randomimage`, other types call the original `Screensaver.show`, manual refresh does not suspend, empty folder shows the message, presets and defaults are correct
+    - Wallpaper item injected exactly once per menu, `checked_func` matches `screensaver_type`, selecting sets `randomimage`, other types call the original `Screensaver.show`, manual refresh does not suspend, empty folder shows the message, presets and defaults are correct
     - _Requirements: 2.2, 2.3, 2.4, 7.1, 8.1, 8.2, 8.3, 10.1, 10.2, 10.3, 10.7, 10.8_
   - [ ]* 7.5 Write the translation completeness smoke test
     - Every `_("...")` string in the source is in the `.pot` and has a non-empty pt-BR translation; required plugin files exist
