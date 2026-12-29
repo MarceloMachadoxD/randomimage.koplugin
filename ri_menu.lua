@@ -2,11 +2,11 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 -- Menus for RandomImage: the Wallpaper item and the Tools menu entry.
 --
--- Credit: adding a radio item to the Sleep screen > Wallpaper menu by wrapping
--- dofile once while screensaver_menu.lua loads is a technique used by
+-- Credit: the idea of adding a radio item to the Sleep screen > Wallpaper menu
+-- by wrapping dofile while screensaver_menu.lua loads comes from
 -- WeatherLockscreen by Andreas Losel (AGPL-3.0,
--- https://github.com/loeffner/WeatherLockscreen). Only the idea is reused. This
--- code is written independently.
+-- https://github.com/loeffner/WeatherLockscreen). Only the idea is reused. The
+-- code is original, and so is the permanent wrapper that patches every load.
 --
 -- Shell module. Every KOReader dependency is injected through `deps`, so the
 -- menu tables can be built and exercised on a PC with mocks. main.lua passes
@@ -179,6 +179,7 @@ end
 function Menu:wallpaperItem()
     return {
         text = self:_("Random image from folder (timed)"),
+        randomimage_item = true, -- marks our item so a list is never patched twice
         radio = true,
         checked_func = function()
             return self:isWallpaperSelected()
@@ -230,28 +231,68 @@ function Menu:_wrapSibling(item)
     end
 end
 
--- Adds our radio item to the loaded screensaver menu table. Returns true when
--- a Wallpaper radio list was found.
+-- Adds our radio item to the loaded screensaver menu table, right after the
+-- last radio item of the leading run (appended when there is no such run).
+-- Returns true when a Wallpaper radio list was found. A list that already holds our item is left
+-- as is (still returns true), so siblings are never wrapped twice.
 function Menu:injectWallpaperItem(menu)
     local list = findRadioList(type(menu) == "table" and { { sub_item_table = menu } } or nil, 0)
     if not list then
         return false
     end
     for _, item in ipairs(list) do
+        if type(item) == "table" and item.randomimage_item then
+            return true
+        end
+    end
+    for _, item in ipairs(list) do
         if type(item) == "table" and item.radio then
             self:_wrapSibling(item)
         end
     end
-    table.insert(list, self:wallpaperItem())
+    -- Position: KOReader's list starts with a run of radio items, the last one
+    -- carries the divider, then non-radio entries follow (custom covers,
+    -- borders). Appending put our item on page 2, away from the other
+    -- wallpaper choices. Insert right after the run instead, and move the
+    -- divider down so it stays under the whole group. Another plugin's radio
+    -- item (MyFriendPet) is part of the run, so ours lands after it.
+    local last = 0
+    for i, item in ipairs(list) do
+        if type(item) == "table" and item.radio then
+            last = i
+        else
+            break
+        end
+    end
+    local new_item = self:wallpaperItem()
+    if last > 0 then
+        local prev = list[last]
+        if prev.separator and not new_item.separator then
+            prev.separator = nil
+            new_item.separator = true
+        end
+        table.insert(list, last + 1, new_item)
+    else
+        table.insert(list, new_item)
+    end
     return true
 end
 
 -- Why wrap dofile: KOReader builds the Sleep screen menu by running
 -- screensaver_menu.lua, and exposes no hook to add items. Intercepting that one
 -- load is the least invasive way to get the plugin's radio item into the list.
--- The wrapper removes itself as soon as it has patched the result.
--- Wraps `dofile` once. When KOReader loads screensaver_menu.lua, the result is
--- patched and the original dofile is put back. Returns false when already armed.
+-- The wrapper stays installed for the life of the process: KOReader runs
+-- screensaver_menu.lua again for every new reader or file manager menu, and a
+-- wrapper that removed itself after the first load left later menus without our
+-- item. The cost is one string match per dofile call.
+local function pack(...)
+    return { n = select("#", ...), ... }
+end
+local unpack = table.unpack or unpack
+
+-- Wraps `dofile` once. Every load of screensaver_menu.lua is patched, and all
+-- values of the original call are returned unchanged (count included, nils too).
+-- Returns false when already armed.
 function Menu:patchWallpaperMenu()
     if self.dofile_original then
         return false
@@ -260,17 +301,53 @@ function Menu:patchWallpaperMenu()
     self.dofile_original = original
     local this = self
     dofile = function(path, ...)
-        local result = original(path, ...)
+        local results = pack(original(path, ...))
         if type(path) == "string" and path:match("screensaver_menu%.lua$") then
-            dofile = original
-            this.dofile_original = nil
-            local ok, err = pcall(this.injectWallpaperItem, this, result)
+            local ok, err = pcall(this.injectWallpaperItem, this, results[1])
             if not ok then
                 this:_log("RandomImage: wallpaper menu patch failed: " .. tostring(err))
             end
         end
-        return result
+        return unpack(results, 1, results.n)
     end
+    return true
+end
+
+-- Menu order registration
+-- Why: MenuSorter appends an item that has only a sorting_hint after every
+-- item named in the order table, which puts ours after "More tools". Naming
+-- the id in the order table, before the divider that precedes "more_tools",
+-- places it with the other tools.
+
+---Inserts `id` into `order.tools`, at the index of the divider that precedes
+---"more_tools". Changes nothing and returns false when `order.tools` is not a
+---list, `id` is already there, "more_tools" is missing, or the entry before it
+---is not a divider (a string of dashes).
+---@param order table  a menu order table (modified in place)
+---@param id string
+---@return boolean changed
+function Menu.insertInOrder(order, id)
+    local tools = type(order) == "table" and order.tools
+    if type(tools) ~= "table" then
+        return false
+    end
+    local more
+    for i, entry in ipairs(tools) do
+        if entry == id then
+            return false
+        end
+        if entry == "more_tools" and not more then
+            more = i
+        end
+    end
+    if not more or more < 2 then
+        return false
+    end
+    local before = tools[more - 1]
+    if type(before) ~= "string" or not before:match("^%-+$") then
+        return false
+    end
+    table.insert(tools, more - 1, id)
     return true
 end
 

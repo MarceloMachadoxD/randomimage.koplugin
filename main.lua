@@ -258,6 +258,17 @@ function RandomImage:init()
         if not shared then
             shared = build()
             shared.menu:patchWallpaperMenu()
+            -- Name the entry in KOReader's menu order tables. With only a
+            -- sorting_hint, MenuSorter appends it after "More tools". The
+            -- tables are singletons, so one edit covers every menu built later.
+            for _, module in ipairs({
+                "ui/elements/reader_menu_order",
+                "ui/elements/filemanager_menu_order",
+            }) do
+                guard("menu order " .. module, function()
+                    Menu.insertInOrder(require(module), "randomimage")
+                end)
+            end
         end
         active = self
         if self.ui and self.ui.menu then
@@ -270,6 +281,8 @@ end
 function RandomImage:addToMainMenu(menu_items)
     guard("addToMainMenu", function()
         shared.menu:addToMainMenu(menu_items)
+        -- Fallback when the order table was not edited: the entry then lands
+        -- at the end of the Tools tab instead of vanishing.
         menu_items.randomimage.sorting_hint = "tools"
     end)
 end
