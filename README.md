@@ -161,6 +161,9 @@ The release zip is built by `scripts/release.ps1` (Windows PowerShell 5.1 or Pow
 
    Without the CLI, create the release on GitHub and attach the two files.
 
+### Portability
+The plugin uses only KOReader APIs (`lfs`, `WakeupMgr`, `Powerd`, `UIManager`). It runs no shell commands (`os.execute`, `io.popen`) and reads no device-specific paths, which keeps it portable across KOReader devices.
+
 ## License
 Licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). KOReader is also AGPL-3.0.
 
